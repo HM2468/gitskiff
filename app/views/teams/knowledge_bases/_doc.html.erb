@@ -45,7 +45,7 @@
       <%= render 'shared/document_title', title: @entry.name, editable: @can_edit, input_name: :name %>
     </div>
 
-    <div class="rounded-lg border border-(--app-panel-border) bg-theme-200 wrap-anywhere">
+    <div class="rounded-lg border border-(--app-panel-border) bg-white wrap-anywhere">
       <% if @can_edit %>
         <%= render 'shared/markdown_edit_bar', href: edit_team_kb_doc_path(team_path, @entry.id) %>
       <% end %>

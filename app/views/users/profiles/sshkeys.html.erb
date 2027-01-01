@@ -30,7 +30,7 @@
   </div>
 
   <section data-tabs-target="panel" data-tab="ssh" class="<%= 'hidden' unless @active_key_tab == 'ssh' %>">
-    <div data-controller="collapse" class="rounded-lg border border-(--app-panel-border) bg-theme-200">
+    <div data-controller="collapse" class="rounded-lg border border-(--app-panel-border) bg-white">
       <div class="flex items-start justify-between gap-4 border-b border-theme-400 px-6 py-5">
         <div>
           <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.sshkeys.title') %></h2>
@@ -111,7 +111,7 @@
   </section>
 
   <section data-tabs-target="panel" data-tab="gpg" class="<%= 'hidden' unless @active_key_tab == 'gpg' %>">
-    <div data-controller="collapse" class="rounded-lg border border-(--app-panel-border) bg-theme-200">
+    <div data-controller="collapse" class="rounded-lg border border-(--app-panel-border) bg-white">
       <div class="flex items-start justify-between gap-4 border-b border-theme-400 px-6 py-5">
         <div>
           <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.sshkeys.gpg_title') %></h2>

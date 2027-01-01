@@ -5,7 +5,7 @@
     <div class="min-w-0 flex-1">
       <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
         <span class="text-sm font-medium text-gray-900"><%= comment.author&.name.presence || comment.author&.username %></span>
-        <%= local_time_tag(comment.created_at, format: :relative, class: 'text-xs text-gray-400') %>
+        <%= local_time_tag(comment.created_at, format: :relative, class: 'text-xs text-gray-500') %>
         <% if comment.updated_by_id.present? && comment.updated_at != comment.created_at %>
           <span class="text-xs text-gray-400"><%= t('discussions.comments.edited') %></span>
         <% end %>

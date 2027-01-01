@@ -44,10 +44,10 @@
     zone's caption is in the danger color. A conditional cell is a pill
     carrying its legend sentence as the tooltip. %>
 <section>
-  <div class="overflow-x-auto rounded-lg border border-(--app-panel-border) bg-theme-200">
+  <div class="overflow-x-auto rounded-lg border border-(--app-panel-border) bg-white">
     <table class="w-full text-sm">
       <thead>
-        <tr class="bg-theme-300">
+        <tr class="bg-theme-200">
           <th scope="col" class="min-w-56 px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
             <%= t('manuals.repo_roles.matrix.action') %>
           </th>
@@ -71,7 +71,7 @@
             </th>
           </tr>
           <% group[:rows].each do |row| %>
-            <tr class="hover:bg-theme-300">
+            <tr class="hover:bg-theme-200">
               <th scope="row" class="px-4 py-2.5 text-left font-medium text-gray-800">
                 <%= t("manuals.repo_roles.matrix.rows.#{row[:key]}") %>
               </th>

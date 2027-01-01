@@ -35,7 +35,7 @@
 
           <%# Left meta column %>
           <div class="w-44 flex-shrink-0 text-right pt-1">
-            <div class="text-sm text-gray-400 mb-1"><%= local_time_tag(release.created_at, format: :relative) %></div>
+            <div class="text-sm text-gray-500 mb-1"><%= local_time_tag(release.created_at, format: :relative) %></div>
             <% if idx == 0 %>
               <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-info-bg text-info mb-1">
                 <%= t('repos.releases.index.latest_badge') %>
@@ -65,10 +65,10 @@
           </div>
 
           <%# Right content column %>
-          <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg bg-theme-200 overflow-hidden">
+          <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg bg-white overflow-hidden">
 
             <%# Header %>
-            <div class="flex items-center justify-between px-5 py-3 bg-theme-300 border-b border-(--app-panel-border)">
+            <div class="flex items-center justify-between px-5 py-3 bg-theme-200 border-b border-(--app-panel-border)">
               <%= link_to release.title,
                     repo_release_path(params[:namespace], params[:repo_path], release.id),
                     class: 'font-semibold text-gray-900 hover:text-(--color-primary) hover:underline text-base truncate' %>

@@ -22,7 +22,7 @@
     <% if review[:superseded] %>
       <span class="text-xs text-gray-400 border border-(--app-panel-border) rounded px-1.5 py-0.5"><%= t('repos.pull_requests.show.review_entry.superseded') %></span>
     <% end %>
-    <span class="text-gray-400">&middot; <%= local_time_tag(Time.zone.at(review[:created_at]), format: :relative) %></span>
+    <span class="text-gray-500">&middot; <%= local_time_tag(Time.zone.at(review[:created_at]), format: :relative) %></span>
   </div>
   <% if review[:note] %>
     <%= render 'repos/pull_requests/conversation_note', note: review[:note] %>

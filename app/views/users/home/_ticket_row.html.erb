@@ -2,7 +2,7 @@
 <% type  = ticket.ticket_type %>
 <% state = ticket.ticket_state %>
 <% where = ticket.team_scoped? ? ticket.team&.name : ticket.repo&.path_with_namespace %>
-<li class="flex items-start gap-3 px-5 py-3 hover:bg-theme-300">
+<li class="flex items-start gap-3 px-5 py-3 hover:bg-theme-200">
   <span class="mt-0.5 flex-shrink-0 text-lg leading-none" style="color: <%= type&.color.presence || '#8C92A4' %>"
         title="<%= type&.display_name %>">
     <%= remix_icon(type&.icon.present? ? type.icon.to_sym : :ticket) %>

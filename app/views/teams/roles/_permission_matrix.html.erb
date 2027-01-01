@@ -21,7 +21,7 @@
     <% label = TeamRoleRule.label_key(resource) %>
     <div class="border border-theme-400 rounded-lg overflow-hidden">
       <table class="w-full text-sm">
-        <thead class="bg-theme-300 text-gray-600">
+        <thead class="bg-theme-200 text-gray-600">
           <tr>
             <th class="px-4 py-2 text-left font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></th>
             <th class="px-4 py-2 text-center font-medium w-40"><%= t('teams.settings.roles.scope_local') %></th>
@@ -65,7 +65,7 @@
   <% admin_groups.each do |resource, sections| %>
     <% label = TeamRoleRule.label_key(resource) %>
     <div class="border border-theme-400 rounded-lg overflow-hidden">
-      <div class="bg-theme-300 px-4 py-2 text-sm font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></div>
+      <div class="bg-theme-200 px-4 py-2 text-sm font-semibold text-gray-900"><%= t("teams.settings.roles.resources.#{label}") %></div>
       <div class="list-dividers">
         <% sections.each do |section, section_rules| %>
           <% section_rules.each do |action, rule| %>

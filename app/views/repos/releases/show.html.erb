@@ -27,10 +27,10 @@
     <% end %>
   </div>
 
-  <div class="border border-(--app-panel-border) rounded-lg bg-theme-200 overflow-hidden">
+  <div class="border border-(--app-panel-border) rounded-lg bg-white overflow-hidden">
 
     <%# Release header %>
-    <div class="px-6 py-5 border-b border-(--app-panel-border) bg-theme-300">
+    <div class="px-6 py-5 border-b border-(--app-panel-border) bg-theme-200">
       <div class="flex flex-wrap items-center gap-2 mb-2">
         <h1 class="text-xl font-bold text-gray-900"><%= @release.title %></h1>
         <% if @repo.releases.order(id: :desc).first&.id == @release.id %>

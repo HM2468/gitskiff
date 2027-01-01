@@ -50,7 +50,7 @@
     </div>
 
   <% elsif pull_request.draft? %>
-    <div class="flex items-center gap-3 px-4 py-3 bg-theme-300 rounded-lg">
+    <div class="flex items-center gap-3 px-4 py-3 bg-theme-200 rounded-lg">
       <%= remix_icon(:pr_draft, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
       <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.draft_notice') %></p>
       <% if @can_update %>
@@ -72,7 +72,7 @@
     <% conflicted = pull_request.cannot_be_merged? %>
     <%# Merge-status banner is only for users who may edit the PR (repo admin+ or author) %>
     <% if @can_update %>
-    <div class="flex items-center gap-3 px-4 py-3 rounded-t-lg <%= mergeable ? 'bg-success-bg' : (conflicted ? 'bg-warning-bg' : 'bg-theme-300') %>">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-t-lg <%= mergeable ? 'bg-success-bg' : (conflicted ? 'bg-warning-bg' : 'bg-theme-200') %>">
       <% if mergeable %>
         <%= remix_icon(:check, extra_class: 'text-success text-xl flex-shrink-0') %>
         <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.no_conflicts') %></p>

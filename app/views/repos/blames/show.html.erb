@@ -20,7 +20,7 @@
   </div>
 
   <%# Metadata bar %>
-  <div class="border border-theme-400 rounded-t-md bg-theme-300 px-4 py-2 flex items-center gap-3 flex-wrap text-xs text-gray-600">
+  <div class="border border-theme-400 rounded-t-md bg-theme-200 px-4 py-2 flex items-center gap-3 flex-wrap text-xs text-gray-600">
     <span class="inline-flex items-center gap-1 font-mono text-gray-900">
       <%= remix_icon(:branch, extra_class: 'text-sm text-gray-500') %><%= @blame[:ref] %>
     </span>
@@ -52,7 +52,7 @@
                 <%= render 'shared/commit_message', message: commit.safe_message, url: repo_commit_path(ns, rp, commit.id),
                       text_class: 'text-gray-900 hover:text-(--color-primary) hover:underline' %>
               </div>
-              <%= local_time_tag(commit.authored_date, format: :relative, class: 'flex-shrink-0 whitespace-nowrap text-gray-400') %>
+              <%= local_time_tag(commit.authored_date, format: :relative, class: 'flex-shrink-0 whitespace-nowrap text-gray-500') %>
             </div>
             <div class="blame-line-numbers">
               <% group[:lines].each_index do |i| %>

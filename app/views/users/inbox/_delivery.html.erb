@@ -1,7 +1,7 @@
 <%# locals: delivery — one inbox thread row, mail-list style: avatar, subject, body preview %>
 <% read   = delivery.inbox_read? %>
 <% muted  = delivery.inbox_muted? %>
-<div id="<%= dom_id(delivery) %>" class="relative flex items-start gap-3 px-5 py-3 hover:bg-theme-300">
+<div id="<%= dom_id(delivery) %>" class="relative flex items-start gap-3 px-5 py-3 hover:bg-theme-200">
   <%# Row-wide hit area opens the detail dialog; inner links sit above it (relative z-10) %>
   <%= link_to '', user_inbox_item_path(current_user.username, delivery, **inbox_list_params),
         class: 'absolute inset-0', data: { turbo_frame: 'inbox_detail', turbo_prefetch: false }, aria: { label: t('inbox.actions.view_detail') } %>
@@ -15,7 +15,7 @@
     <div class="flex min-w-0 items-baseline gap-2">
       <% unless read %><span class="inline-block h-2 w-2 flex-shrink-0 self-center rounded-full bg-danger" aria-label="<%= t('inbox.unread') %>"></span><% end %>
       <span class="min-w-0 flex-1 truncate text-sm <%= read ? 'text-gray-600' : 'font-semibold text-gray-900' %>" title="<%= title %>"><%= title %></span>
-      <%= local_time_tag(delivery.delivered_at, format: :relative, class: 'flex-shrink-0 whitespace-nowrap text-xs text-gray-400') %>
+      <%= local_time_tag(delivery.delivered_at, format: :relative, class: 'flex-shrink-0 whitespace-nowrap text-xs text-gray-500') %>
     </div>
     <% preview = inbox_preview(delivery) %>
     <div class="mt-1 flex min-w-0 items-center gap-2 text-xs">

@@ -49,7 +49,7 @@
           </span>
           <span class="text-xs text-gray-400">#<%= delivery.id %></span>
           <span class="text-xs text-gray-400"><%= t('repos.settings.web_hooks.attempts', count: delivery.attempts_count) %></span>
-          <span class="text-xs text-gray-400 whitespace-nowrap"><%= local_time_tag(delivery.created_at, format: :with_seconds) %></span>
+          <span class="text-xs text-gray-500 whitespace-nowrap"><%= local_time_tag(delivery.created_at, format: :with_seconds) %></span>
         </summary>
 
         <div class="border-t border-theme-400 px-4 py-4 space-y-4">
@@ -78,7 +78,7 @@
                 <span class="<%= log.success? ? 'text-success' : 'text-danger' %>">
                   <%= log.http_status ? "HTTP #{log.http_status}" : t('repos.settings.web_hooks.no_response') %>
                 </span>
-                <span class="text-gray-400"><%= local_time_tag(log.created_at, format: :with_seconds) %></span>
+                <span class="text-gray-500"><%= local_time_tag(log.created_at, format: :with_seconds) %></span>
               </div>
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
                 <div>

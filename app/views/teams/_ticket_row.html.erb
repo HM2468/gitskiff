@@ -15,7 +15,7 @@
     description can highlight the phrase hits. %>
 <% ticket_href = params[:q].present? ? ticket_route(:show, ticket, q: params[:q]) : ticket_route(:show, ticket) %>
 <% mark = local_assigns[:highlights]&.[](ticket.id) %>
-<tr class="hover:bg-theme-300" data-ticket-tree-target="row" data-ticket-id="<%= ticket.id %>" data-depth="<%= tree ? ticket.depth : 0 %>">
+<tr class="hover:bg-theme-200" data-ticket-tree-target="row" data-ticket-id="<%= ticket.id %>" data-depth="<%= tree ? ticket.depth : 0 %>">
   <td class="p-0 whitespace-nowrap">
     <div class="flex items-center gap-0.5 pl-3 pr-3 py-3" style="padding-left: <%= tree ? 8 + ticket.depth * 16 : 8 %>px">
       <% if tree && ticket.children? %>

@@ -6,7 +6,7 @@
   <% if @teams.any? %>
     <div class="gs-list-panel overflow-visible">
       <table class="w-full text-left text-sm">
-        <thead class="bg-theme-300">
+        <thead class="bg-theme-200">
           <tr>
             <th scope="col" class="px-5 py-3"><%= t('admin.teams.name') %></th>
             <th scope="col" class="px-5 py-3"><%= t('admin.teams.owner') %></th>
@@ -15,7 +15,7 @@
         </thead>
         <tbody class="list-dividers">
           <% @teams.each do |team| %>
-            <tr class="relative hover:bg-theme-300">
+            <tr class="relative hover:bg-theme-200">
               <td class="px-5 py-3">
                 <%= link_to team_settings_path(team.complete_path.presence || team.path),
                       class: 'inline-flex items-center gap-2.5 font-semibold hover:underline after:absolute after:inset-0' do %>

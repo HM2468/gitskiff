@@ -9,7 +9,7 @@
   <%# Profile details: the name and description form on the left, the avatar
       with its upload control centered between the fields' edge and the card's
       (below lg it stacks under the form) %>
-  <div class="bg-theme-200 rounded-lg border border-(--app-panel-border) p-6 mb-6">
+  <div class="bg-white rounded-lg border border-(--app-panel-border) p-6 mb-6">
     <h3 class="text-base font-semibold text-gray-800 mb-4"><%= t('teams.settings.profile_details') %></h3>
     <div class="grid gap-y-6 lg:grid-cols-[minmax(0,48rem)_minmax(max-content,1fr)]">
       <%= form_with url: team_settings_update_path(team_path), method: :put, data: { turbo: false } do |f| %>
@@ -33,7 +33,7 @@
   </div>
 
   <%# Change team namespace %>
-  <div class="bg-theme-200 rounded-lg border border-(--app-panel-border) p-6 mb-6">
+  <div class="bg-white rounded-lg border border-(--app-panel-border) p-6 mb-6">
     <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.change_path') %></h3>
     <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.change_path_hint') %></p>
     <%= form_with url: team_settings_update_path_path(team_path), method: :put, data: { turbo: false } do |f| %>
@@ -47,7 +47,7 @@
 
   <%# Default initial branch for new repos %>
   <% if @namespace.present? %>
-    <div class="bg-theme-200 rounded-lg border border-(--app-panel-border) p-6 mb-6">
+    <div class="bg-white rounded-lg border border-(--app-panel-border) p-6 mb-6">
       <h3 class="text-base font-semibold text-gray-800 mb-1"><%= t('teams.settings.initial_branch') %></h3>
       <p class="text-sm text-gray-500 mb-4"><%= t('teams.settings.initial_branch_hint') %></p>
       <%= form_with url: namespace_update_path(@namespace.id), method: :put, data: { turbo: false } do %>

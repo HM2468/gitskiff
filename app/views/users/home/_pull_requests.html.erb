@@ -1,8 +1,8 @@
-<section class="w-full border border-(--app-panel-border) rounded-lg bg-theme-200 overflow-hidden">
+<section class="w-full border border-(--app-panel-border) rounded-lg bg-white overflow-hidden">
   <%# The filters are dropdowns in the header: scope, status (with the counts
       of the current scope), the title search (keeps the other filters) and
       the sort order; switching the scope returns to the default status %>
-  <div class="bg-theme-300 px-5 py-3 border-b border-theme-400 flex flex-wrap items-center gap-3">
+  <div class="bg-theme-200 px-5 py-3 border-b border-theme-400 flex flex-wrap items-center gap-3">
     <h2 class="mr-auto section-title"><%= t('home.dashboard.sidebar.pull_requests') %></h2>
     <%= render 'users/home/list_search', filters: @filters, placeholder: t('users.flyout_menu.pull_requests.search_placeholder') %>
     <div class="flex max-w-full flex-wrap items-center gap-2">

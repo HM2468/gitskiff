@@ -9,7 +9,7 @@
        data-kb-doc-edit-url-value="<%= team_kb_doc_path(team_path, @entry.id) %>"
        data-kb-doc-edit-show-url-value="<%= team_kb_doc_path(team_path, @entry.id) %>">
     <%# Same ground as the rendered document (_doc): the list surfaces' theme-following color %>
-    <div class="rounded-lg border border-(--app-panel-border) bg-theme-200 p-6">
+    <div class="rounded-lg border border-(--app-panel-border) bg-white p-6">
       <h1 class="mb-4 min-w-0 truncate page-title" title="<%= @entry.name %>"><%= @entry.name %></h1>
 
       <% if @draft_restored %>

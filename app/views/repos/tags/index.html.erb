@@ -29,11 +29,11 @@
       <% end %>
     </div>
   <% else %>
-    <div class="border border-(--app-panel-border) rounded-lg bg-theme-200 overflow-visible list-dividers">
+    <div class="border border-(--app-panel-border) rounded-lg bg-white overflow-visible list-dividers">
 
 <% @tags.each do |tag| %>
         <% commit = tag.dereferenced_target %>
-        <div class="grid items-center px-4 py-3 hover:bg-theme-300 transition-colors text-sm"
+        <div class="grid items-center px-4 py-3 hover:bg-theme-200 transition-colors text-sm"
              style="grid-template-columns: 2fr 2fr 1fr 6rem;">
 
           <%# Tag name %>
@@ -54,7 +54,7 @@
               <%= link_to commit.short_id,
                     repo_commit_path(params[:namespace], params[:repo_path], commit.id),
                     class: 'font-mono text-xs text-(--color-primary) hover:underline w-fit' %>
-              <span class="text-xs text-gray-400 whitespace-nowrap">
+              <span class="text-xs text-gray-500 whitespace-nowrap">
                 <%= local_time_tag(commit.committed_date, format: :relative) %>
               </span>
             <% end %>

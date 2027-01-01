@@ -5,9 +5,9 @@
    role_options  = assignable_roles.map { |role| [ role.name, role.id ] }
    can_manage    = permissions.values_at(:change_role, :setting, :destroy).any? %>
 
-<section class="w-full border border-(--app-panel-border) rounded-lg bg-theme-200 overflow-hidden"
+<section class="w-full border border-(--app-panel-border) rounded-lg bg-white overflow-hidden"
          data-controller="team-member-dialog">
-  <div class="bg-theme-300 px-5 py-3 border-b border-theme-400 flex flex-wrap items-center gap-3">
+  <div class="bg-theme-200 px-5 py-3 border-b border-theme-400 flex flex-wrap items-center gap-3">
     <div class="flex items-baseline gap-2 mr-auto">
       <h2 class="section-title"><%= t('teams.members.title') %></h2>
       <span class="text-xs text-gray-500"><%= t('teams.members.total', count: members.total_count) %></span>
@@ -43,7 +43,7 @@
                is_self   = member.user_id == current_user.id
                protected = is_owner || is_self
                active_at = last_active[member.user_id] %>
-            <tr class="hover:bg-theme-300 <%= 'bg-theme-200/60' unless member.active? %>">
+            <tr class="hover:bg-theme-200 <%= 'bg-theme-200/60' unless member.active? %>">
               <td class="px-5 py-3">
                 <div class="flex items-center gap-3 min-w-0">
                   <%= render 'shared/avatar', subject: user, size: :md, extra_class: ('opacity-50 grayscale' unless member.active?) %>

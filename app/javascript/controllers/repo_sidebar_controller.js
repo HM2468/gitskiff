@@ -303,7 +303,7 @@ export default class extends Controller {
 
     ;(data.tree?.folders || []).forEach((folder) => {
       rows.push(`
-        <div class="grid items-center px-4 py-2 border-b border-theme-400 hover:bg-theme-200 transition-colors"
+        <div class="grid items-center px-4 py-2 border-b border-theme-300 hover:bg-theme-200 transition-colors"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
              data-path="${this._esc(folder.name)}">
           <span><i class="ri-folder-fill repo-folder-icon"></i></span>
@@ -317,7 +317,7 @@ export default class extends Controller {
 
     ;(data.tree?.files || []).forEach((file) => {
       rows.push(`
-        <div class="grid items-center px-4 py-2 border-b border-theme-400 last:border-b-0 hover:bg-theme-200 transition-colors"
+        <div class="grid items-center px-4 py-2 border-b border-theme-300 last:border-b-0 hover:bg-theme-200 transition-colors"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
              data-path="${this._esc(file.raw_path)}">
           <span class="text-gray-400"><i class="ri-file-text-line"></i></span>
@@ -332,7 +332,7 @@ export default class extends Controller {
     if (data.readme) {
       readmeHtml = `
         <div class="border border-theme-400 rounded-md overflow-hidden">
-          <div class="flex items-center gap-2 px-4 py-2.5 bg-theme-300 border-b border-theme-400 text-sm font-semibold text-gray-700">
+          <div class="flex items-center gap-2 px-4 py-2.5 bg-theme-200 border-b border-theme-400 text-sm font-semibold text-gray-700">
             <i class="ri-file-text-line text-gray-500"></i>
             ${this._esc(data.readme.name)}
           </div>

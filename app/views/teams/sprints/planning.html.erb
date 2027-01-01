@@ -35,8 +35,8 @@
           Picking an option shows only that sprint block; all blocks stay in
           the DOM so switching keeps drag instances. The filter row renders
           even with zero sprints so the two panes stay visually aligned. %>
-      <div class="flex min-w-0 flex-1 flex-col rounded-lg border border-(--app-panel-border) bg-theme-200">
-        <div class="bg-theme-300 flex flex-wrap items-center gap-2 rounded-t-lg border-b border-(--app-panel-border) px-5 py-3">
+      <div class="flex min-w-0 flex-1 flex-col rounded-lg border border-(--app-panel-border) bg-white">
+        <div class="bg-theme-200 flex flex-wrap items-center gap-2 rounded-t-lg border-b border-(--app-panel-border) px-5 py-3">
           <%= render 'shared/sprints_select_list',
                 sprints: @sprints, selected_sprint: @selected_sprint,
                 borderless: true, trigger_extra_class: 'glass-input',
