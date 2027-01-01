@@ -111,7 +111,7 @@
 
             <%# Latest commit summary row %>
             <% if (rc = @tree[:recent_commit]) %>
-              <div class="grid items-center px-4 py-1 list-surface text-xs"
+              <div class="grid items-center px-4 py-1 list-header text-xs"
                    style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
                 <span>
                   <%= render 'shared/avatar',
@@ -122,7 +122,7 @@
                   <%= rc[:author][:name] %>
                 </a>
                 <%= render 'shared/commit_message', message: rc[:message].presence || rc[:title], text_class: 'text-gray-600' %>
-                <div class="flex items-center gap-3 justify-end text-gray-500">
+                <div class="flex items-center gap-3 justify-end text-gray-600">
                   <a href="/<%= params[:namespace] %>/<%= params[:repo_path] %>/commit/<%= rc[:id] %>"
                      class="font-mono text-(--color-primary) hover:underline"><%= rc[:short_id] %></a>
                   <span class="whitespace-nowrap"><%= local_time_tag(rc[:authored_date], format: :relative) %></span>
