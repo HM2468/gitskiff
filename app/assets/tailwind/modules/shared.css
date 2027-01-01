@@ -151,7 +151,6 @@
       admin panel's cards; the last rule is the ticket table's cells, whose
       glass follows the hovered button around it */
   :where(a, button).glass-card:hover,
-  .glass-tile:hover,
   .glass-input:hover,
   :where(.ticket-details, .auth-card) .form-input:hover,
   .group:hover > .glass-card {
