@@ -75,8 +75,8 @@
      on its ground (.dropdown-on-rail). Glass tells the states apart, never a
      deeper ramp step or a solid accent fill (docs/coding_rules/themes.md
      "Color ramp"): hover brightens the glass under a lit top edge, selected is
-     a brighter tile with a hairline frame, the accent color bar and accent
-     ink. These are the light tone's values; themes.css sets the dark tone's */
+     a brighter tile in accent ink, framed 1px in the accent on the rail and
+     by a hairline plus color bar in the menus. These are the light tone's values; themes.css sets the dark tone's */
   --app-rail-fg: var(--color-gray-600);
   --app-rail-hover-bg: rgb(255 255 255 / 0.8);
   --app-rail-hover-fg: var(--color-gray-900);

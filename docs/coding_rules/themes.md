@@ -71,10 +71,11 @@ Glass tells the states apart, in both tones — no deeper ramp step, no solid ac
 | rail tile at rest | white 55% | white 8% |
 | menu row at rest | transparent | transparent |
 | hover | white 80% with a lit top edge | white 16% with a lit top edge, white ink |
-| selected | white tile, hairline frame, accent color bar, `theme-500` ink | white 24%, hairline frame, color bar and ink in `theme-600-accent` |
+| selected rail tile | white tile, 1px accent frame, `theme-500` ink | white 24%, 1px frame and ink in `theme-600-accent` |
+| selected menu row | white tile, hairline frame, accent color bar, `theme-500` ink | white 24%, hairline frame, color bar and ink in `theme-600-accent` |
 | idle ink | dark | white 72% |
 
-Selected differs from hover by its color bar and ink, not by lightness alone. A dark ground never takes `theme-500` for selected: navy's 500 and 600 are the same color.
+Selected differs from hover by its frame or color bar and its ink, not by lightness alone. A dark ground never takes `theme-500` for selected: navy's 500 and 600 are the same color.
 
 ### Where each step goes
 
