@@ -7,7 +7,7 @@
 Themes: `gray_white` (default, Gray White, the `:root` token values — guests and the sign-in / sign-up pages included), `airy` (light blue-tinted chrome), `sage` (mist green), `paper` (warm white and black), `navy` (dark icon rail), `forest` (dark green icon rail), `charcoal` (near-black icon rail with acid green). Every value lives in `app/assets/tailwind/modules/`: the `:root` block in `tokens.css` is Gray White, the `html[data-theme="…"]` blocks in `themes.css` override it. Where each part takes its color is set by the ramp and the state tables below.
 
 - **What a theme may change**: only the color ramp (`--theme-*`, below), the chrome tokens (`--app-*`: icon rail, flyout menu, content canvas and the header's `--app-header-*` family; most of them read the ramp in `tokens.css`, so a theme sets its ramp and only the inks that differ), the button tokens (`--btn-*`, §F3, which `--control-accent` — switches, checkboxes, radios — follows), the input tokens (`--input-*`: the filled form-control family — focus ring and disabled surface, the fill and its hover step come from the ramp; the error edge and input text colors stay semantic), the tooltip tokens (`--tooltip-tip-*`: the short hint's dark pill; `--tooltip-card-*`: the light card of long text, tinted by the theme through `tokens.css`) and the folder tokens (`--repo-folder-*` / `--kb-folder-*`). Folder icons and names in repo trees / listings and knowledge-base trees use `.repo-folder-icon` / `.repo-folder-name` (tree) / `.repo-folder-row-name` (listing) and `.kb-folder-icon` / `.kb-folder-name` — never a color utility or hex; repo folders stay the blue family and KB folders the amber family in every theme. Repository source views use the scoped `--code-*` and `--syn-*` palette in `.code-theme`. Markdown surfaces and embedded code follow §F13. Form input surfaces retint through the `--input-*` family in `modules/forms.css`. The primary link color `--color-primary` and the semantic colors (`--color-success` / `-danger` / `-warning`) stay the same in every theme.
-- **The header stays light in every theme**: the header bar (`#gs-header`) is `theme-200` with its hover and filled controls on 300 and the open repository tab on 400, in all seven themes — `navy`, `forest` and `charcoal` darken the icon rail and its flyout menu alone. `tokens.css` states this once for every theme; a theme overrides only `--app-header-selected-fg`, a dark ink of its hue, because the primary blue does not reach 4.5:1 on its 400. Nothing scoped to `#gs-header` recolors the brand wordmark. A light accent (forest's green) takes a dark `--btn-accent-fg`; everything that sits on the accent — the primary button, the checked switch's knob, a filled trigger's caret — reads that token instead of a literal white, and danger keeps its own `--btn-danger-fg`.
+- **The header stays light in every theme**: the global header bar (`#gs-header`) is `theme-300` with its hover and filled controls on 400; the repository tab row under it is `theme-200` with hover on 300 and the open tab on 400. `navy`, `forest` and `charcoal` darken the icon rail and its flyout menu alone. `tokens.css` states this once for every theme; a theme overrides only `--app-header-selected-fg`, a dark ink of its hue, because the primary blue does not reach 4.5:1 on 400. Nothing scoped to `#gs-header` recolors the brand wordmark. A light accent (forest's green) takes a dark `--btn-accent-fg`; everything that sits on the accent — the primary button, the checked switch's knob, a filled trigger's caret — reads that token instead of a literal white, and danger keeps its own `--btn-danger-fg`.
 - **Chrome markup carries no colors**: never put color utilities (`text-gray-*`, `bg-*`, `hover:bg-*`, `border-*`) on the header bar, the rail (`#gs-namespace-sidebar`), the flyout menu or the content canvas. Header bar elements use the token utilities (`text-(--app-header-fg)` / `-fg-muted` / `-fg-faint`) and `.gs-header-control` (+ `.gs-header-control-filled`) for its buttons; the repository tabs (`.repo-nav-tab`, `repo.css`) and the status chips (`.gs-header-chip`) read the same tokens in their idle and hover pills, the open tab a frosted-glass tile in the `--app-header-selected-*` pair (with a lit top edge and hairline frame; the frame is inset because the nav clips at its edges and the row's first tab sits flush with the left one) — never an underline on the header. Dropdown menus opened from the header stay light and use the normal classes, except the create (+) menu, which opens on the rail's ground (`dropdown-on-rail`, §F1): it reads the `--app-flyout-menu-*` tokens and carries no color utility either. Rail icons inherit `currentColor` — no color on `remix_icon` / `svg_icon` there.
 - **Light-on-dark is scoped**: a token that only works on a dark surface (the inverted tooltip pill inside `.code-theme`, the dark glass of the rail's tiles, the flyout menu and the create menu) is overridden inside that surface, never globally — auth and landing pages reuse the same classes on light ground. The dark tone's rail inks and glass are written once in `themes.css` ("Dark tone"), for all dark themes together.
 - **Storage — same as the locale**: `Users::ThemeService` (Redis key `user-theme:<user_id>`, 7-day TTL, unknown / missing → `gray_white`), `ThemesController#update` at `PATCH /theme`, `ApplicationController#current_theme` (helper; guests get `gray_white`). Every HTML layout renders it server-side as `<html lang="…" data-theme="<%= current_theme %>">`, so pages load in the right colors without a flash — a new layout must do the same.
@@ -43,24 +43,25 @@ Every theme declares `--theme-tone`. A new theme follows the rules of its tone.
 A higher number is deeper. Use the Tailwind colors (`bg-theme-200`, `hover:bg-theme-300`, `border-theme-400`) or the variables (`var(--theme-200)`). `theme-500-fg` is the ink on 500; a dark theme also has `theme-600-accent`, the selected ink on 600. The values live in `modules/tokens.css` and `modules/themes.css` only.
 
 - `theme-100` is the blank ground of a page's content; `theme-500` is the primary button's color.
-- Surfaces get lighter from the outside in: side chrome, header, content.
+- Surfaces get lighter from the outside in, one step per layer: side chrome and global header, the bars under it, the content, then the white lists and cards on it.
 
-| Part | light | dark |
+| Layer | light | dark |
 |---|---|---|
 | icon rail (sidebar) | 300 | 600 |
 | flyout menu, create (+) menu | 200 | 600 |
-| header bar | 200 | 200 |
-| content | 100 | 100 |
+| global header bar (`--app-global-header-bg`) | 300 | 300 |
+| repository tabs, ref bar, component title bars (`--app-header-bg`) | 200 | 200 |
+| content, sub-page tab bar | 100 | 100 |
+| lists, cards, dropdown panels | white | white |
 
 ### Content and header states
 
 | Ground | hover (+1) | selected / emphasis (+2) |
 |---|---|---|
 | `theme-100` | 200 | 300 |
-| white surface (cards, dropdown panels) | 200 | 300 |
-| `theme-200` (header, list ground) | 300 | 400 |
-
-Cards and dropdown panels on the content stay white.
+| white surface (lists, cards, dropdown panels) | 200 | 300 |
+| `theme-200` (bars under the header) | 300 | 400 |
+| `theme-300` (global header) | 400 | — |
 
 ### Side chrome states (rail, flyout menu, create menu)
 
@@ -79,10 +80,10 @@ Selected differs from hover by its frame or color bar and its ink, not by lightn
 
 ### Where each step goes
 
-- Table headers and the latest commit row: 300.
-- List ground: 200.
+- Lists and cards: white (`bg-white`), never a ramp step as their ground.
+- Table headers and list title bands: 200. The latest commit row of a file list: 300, so it reads as the theme's own.
 - Inputs: 200, hover 300.
-- Borders and dividers: 400 (`border-theme-400`); white 14% on dark side chrome. No `gray-50` … `gray-300` grounds or borders; white surfaces stay `bg-white`.
+- Frames and bar borders: 400 (`border-theme-400`); row separators inside a list: 300 (`list-divider` / `list-dividers`, `border-theme-300`); white 14% on dark side chrome. No `gray-50` … `gray-300` grounds or borders; white surfaces stay `bg-white`.
 - Text and icons on 500: `theme-500-fg`.
 
 ### Contrast

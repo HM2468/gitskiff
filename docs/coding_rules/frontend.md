@@ -113,11 +113,11 @@ Every search or filter text input — a list page's search, the filter row of a 
 
 ### F8. List dividers — use the shared theme-aware CSS
 
-Use `app/assets/tailwind/modules/list_dividers.css` for standard list and table separators, including API docs, commits, branches, tags, and LFS files. Both utilities draw the line in `--app-list-divider` (derived from `--app-panel-border` in `tokens.css`) so the line follows the active theme; the hovered / focused row takes `--app-list-divider-highlight`.
+Use `app/assets/tailwind/modules/list_dividers.css` for standard list and table separators, including API docs, commits, branches, tags, and LFS files. Both utilities draw the line in `--app-list-divider` (`theme-300`, set in `tokens.css`) so the line follows the active theme; the hovered / focused row takes `--app-list-divider-highlight`.
 
 - Use `list-dividers` on the list container or `tbody` for separators between direct child rows.
 - Use `list-divider` on a row or header that needs a bottom line. For third-party markup such as Swagger UI, apply it with `@apply list-divider` in the feature stylesheet. API docs use it on every operation, including the last one in each group.
-- A list's ground is `bg-theme-200` and a table header's band `bg-theme-300` ([themes.md](themes.md), color ramp).
+- A list's ground is `bg-white`, a table header's or title band `bg-theme-200` and its rows hover `bg-theme-200` ([themes.md](themes.md), color ramp).
 - Keep the divider width and color in the shared module. Use equal top and bottom padding to center row content between separators.
 
 ## Visual design
@@ -196,7 +196,7 @@ Use `shared/markdown_editor` for Markdown editing. Its toolbar, write area, prev
 
 #### Code blocks and diagrams
 
-Markdown fences and copyable examples share the code-block header, language label, and copy control. Use `shared/code_block` for standalone commands and examples. Pass `code:` for plain text, add `lang:` for Rouge highlighting, or pass `body:` for markup with the shared command, argument, and string classes. The optional `label:` defaults to `bash`. Code samples (code blocks, Markdown fences, the API docs' examples and responses) and JSON fields sit on the theme's form-field fill (`--input-bg`) with the Breakers-inspired light palette in every theme, their title bar in the table header's tone (`theme-300`). The code editor keeps the light and Mariana-inspired dark code grounds, and Mermaid uses the editor's canvas colors.
+Markdown fences and copyable examples share the code-block header, language label, and copy control. Use `shared/code_block` for standalone commands and examples. Pass `code:` for plain text, add `lang:` for Rouge highlighting, or pass `body:` for markup with the shared command, argument, and string classes. The optional `label:` defaults to `bash`. Code samples (code blocks, Markdown fences, the API docs' examples and responses) and JSON fields sit on the theme's form-field fill (`--input-bg`) with the Breakers-inspired light palette in every theme, their title bar on `theme-300`. The code editor keeps the light and Mariana-inspired dark code grounds, and Mermaid uses the editor's canvas colors.
 
 Markdown Mermaid rendering uses the shared server pipeline, trusted-layout
 Stimulus integration and a locally bundled runtime. Read
