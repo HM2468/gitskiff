@@ -46,8 +46,9 @@
   --app-list-divider: color-mix(in srgb, var(--app-panel-border) 90%, var(--app-header-selected-fg));
   --app-list-divider-highlight: color-mix(in srgb, var(--app-panel-border) 76%, var(--app-header-selected-fg));
   --app-sidebar-bg: var(--theme-300);
-  /* Tabs on light panels share the repository header's theme palette. */
-  --app-tab-selected-bg: var(--app-header-selected-bg);
+  /* Content states: hover is the ground plus one step, selected plus two
+     (docs/coding_rules/themes.md "Color ramp"); the ink is the header tab's */
+  --app-tab-selected-bg: var(--theme-300);
   --app-tab-selected-fg: var(--app-header-selected-fg);
   --app-nav-hover-bg: var(--theme-200);
   --app-nav-hover-fg: #1f2937;
@@ -87,8 +88,8 @@
   --app-header-control-hover-bg: var(--theme-400);
   --app-header-selected-bg: var(--theme-400);
   --app-header-selected-fg: #0550ae;
-  /* The one hover ground of every tab (navigation.css "Tab hover") */
-  --tab-hover-bg: color-mix(in srgb, var(--app-header-selected-fg) 17%, transparent);
+  /* The hover ground of the content's tabs (navigation.css "Tab hover") */
+  --tab-hover-bg: var(--theme-200);
   --brand-git-color: #1e3a6e;
   --brand-skiff-gradient: linear-gradient(135deg, #1e3a6e 0%, #e8440a 100%);
   /* Buttons (.btn-* / .btn-icon-* variants). Gray White = the pre-theme look;

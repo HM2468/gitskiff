@@ -12,7 +12,7 @@
     @apply inline-flex items-center rounded-lg bg-(--app-content-bg) p-1;
   }
   .markdown-editor-tab {
-    @apply rounded-md px-3 py-1.5 text-sm font-medium text-(--app-header-control-fg) transition-colors hover:bg-(--tab-hover-bg) hover:text-(--app-header-fg) focus-visible:ring-2 focus-visible:ring-(--input-focus-ring);
+    @apply rounded-md px-3 py-1.5 text-sm font-medium text-(--app-header-control-fg) transition-colors hover:bg-theme-300 hover:text-(--app-header-fg) focus-visible:ring-2 focus-visible:ring-(--input-focus-ring);
   }
   .code-editor-tab.tab-active {
     background-color: var(--app-tab-selected-bg);
