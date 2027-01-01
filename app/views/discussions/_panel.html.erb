@@ -9,8 +9,8 @@
      [ 'comments',    t('discussions.tabs.comments'),    counts[:comments] ],
      [ 'attachments', t('discussions.tabs.attachments'), counts[:attachments] ]
    ] %>
-<div class="rounded-lg border <%= themed ? 'bg-theme-200 border-(--app-panel-border)' : 'border-gray-200 bg-white' %>" data-controller="tabs" data-tabs-active-value="activities">
-  <div class="border-b px-5 <%= themed ? 'bg-theme-300 rounded-[inherit] rounded-b-none border-(--app-list-divider)' : 'border-gray-200' %>">
+<div class="rounded-lg border <%= themed ? 'bg-theme-200 border-(--app-panel-border)' : 'border-theme-400 bg-white' %>" data-controller="tabs" data-tabs-active-value="activities">
+  <div class="border-b px-5 <%= themed ? 'bg-theme-300 rounded-[inherit] rounded-b-none border-(--app-list-divider)' : 'border-theme-400' %>">
     <nav class="-mb-px flex flex-wrap gap-x-2" aria-label="<%= t('discussions.tabs.label') %>">
       <% tabs.each do |tab, label, count| %>
         <button type="button"
@@ -20,7 +20,7 @@
                 class="tab-inactive border-b-2 px-3 py-3 text-sm font-medium transition-colors <%= 'tab-active' if tab == 'activities' %>">
           <%= label %>
           <% unless count.nil? %>
-            <span id="discussion_<%= tab %>_count" class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500"><%= count %></span>
+            <span id="discussion_<%= tab %>_count" class="ml-1 rounded-full bg-theme-300 px-2 py-0.5 text-xs text-gray-600"><%= count %></span>
           <% end %>
         </button>
       <% end %>

@@ -21,7 +21,7 @@
   <aside class="file-tree-pane" data-sidebar-resize-target="sidebar">
     <%= render 'repos/file_search', ref: @blob[:ref] %>
 
-    <div class="hidden px-2 py-1.5 bg-gray-50 flex items-center gap-0.5"
+    <div class="hidden px-2 py-1.5 bg-theme-200 flex items-center gap-0.5"
          data-repo-sidebar-target="navBar">
       <button data-action="click->repo-sidebar#goRoot"
               class="btn-icon btn-icon-sm btn-icon-ghost"
@@ -222,10 +222,10 @@
             </div>
 
           <% elsif @blob[:file_type] == 'image' %>
-            <div class="flex items-center justify-center p-6 bg-[#f6f8fa]">
+            <div class="flex items-center justify-center p-6 bg-theme-300">
               <img src="<%= @blob[:content] %>"
                    alt="<%= @blob[:name] %>"
-                   class="max-w-full max-h-[70vh] rounded shadow-sm border border-gray-200">
+                   class="max-w-full max-h-[70vh] rounded shadow-sm border border-theme-400">
             </div>
 
           <% elsif @blob[:file_type] == 'binary' %>

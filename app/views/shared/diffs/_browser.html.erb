@@ -39,7 +39,7 @@
 
   <%# Stats bar %>
   <div id="compare-sticky-bar" data-compare-nav-target="toolbar"
-       class="gs-surface-bar flex items-center gap-2 text-sm text-gray-600 flex-wrap sticky border-b border-gray-200 py-2 -mx-6 px-6 z-10">
+       class="gs-surface-bar flex items-center gap-2 text-sm text-gray-600 flex-wrap sticky border-b border-theme-400 py-2 -mx-6 px-6 z-10">
     <button class="btn-icon btn-icon-sm btn-icon-ghost tooltip-wrap flex-shrink-0"
             data-action="click->diff-view#toggleSidebar"
             data-expand-title="<%= t('repos.commits.show.expand_sidebar') %>"
@@ -157,7 +157,7 @@
            data-controller="diff-file-filter"
            data-action="search-box:search->diff-file-filter#filter"
            data-compare-nav-target="filesPanel">
-        <div class="px-3 py-2 border-b border-gray-100 flex-shrink-0">
+        <div class="px-3 py-2 border-b border-theme-400 flex-shrink-0">
           <%= render 'shared/search_box', name: nil, placeholder: t('common.filter_files'), class: 'w-full' %>
         </div>
         <%

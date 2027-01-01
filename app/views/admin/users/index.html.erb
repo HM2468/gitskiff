@@ -43,7 +43,7 @@
                   <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-violet-50 text-violet-700"><%= t("admin.users.roles.#{panel}") %></span>
                 <% end %>
                 <% if user.can_create_team? %>
-                  <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-gray-100 text-gray-600"><%= t('admin.users.roles.team_creator') %></span>
+                  <span class="rounded-full px-2 py-0.5 text-xs font-medium bg-theme-300 text-gray-600"><%= t('admin.users.roles.team_creator') %></span>
                 <% end %>
               <% end %>
               <% if user.blocked? %>

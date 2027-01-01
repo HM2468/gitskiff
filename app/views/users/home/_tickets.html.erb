@@ -2,7 +2,7 @@
   <%# The filters are dropdowns in the header: scope, status (with the counts
       of the current scope), the title search (keeps the other filters) and
       the sort order; switching the scope returns to the default status %>
-  <div class="bg-theme-300 px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+  <div class="bg-theme-300 px-5 py-3 border-b border-theme-400 flex flex-wrap items-center gap-3">
     <h2 class="mr-auto section-title"><%= t('home.dashboard.sidebar.tickets') %></h2>
     <%= render 'users/home/list_search', filters: @filters, placeholder: t('users.flyout_menu.tickets.search_placeholder') %>
     <div class="flex max-w-full flex-wrap items-center gap-2">
@@ -30,7 +30,7 @@
       <% end %>
     </ul>
     <% if @tickets.total_pages > 1 %>
-      <div class="flex items-center justify-center px-4 py-3 border-t border-gray-100"><%= paginate @tickets %></div>
+      <div class="flex items-center justify-center px-4 py-3 border-t border-theme-400"><%= paginate @tickets %></div>
     <% end %>
   <% else %>
     <%= render 'shared/empty_state', icon: :ticket, title: t('home.dashboard.sidebar.no_tickets') %>

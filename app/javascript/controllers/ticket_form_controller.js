@@ -171,7 +171,7 @@ export default class extends Controller {
       case "boolean":
         return `<div>${label}
           <label class="flex h-10 items-center gap-2 text-sm text-gray-700">
-            <input type="checkbox" name="${name}" value="true" class="h-4 w-4 rounded border-gray-300">
+            <input type="checkbox" name="${name}" value="true" class="h-4 w-4 rounded border-theme-400">
             <span class="text-gray-500">${this.esc(field.placeholder || "")}</span>
           </label></div>`
       case "enum":
@@ -220,7 +220,7 @@ export default class extends Controller {
     return `
       <div class="relative" data-controller="dropdown">
         <button type="button"
-                class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-theme-200"
+                class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-theme-400 bg-white px-3 text-sm text-gray-800 hover:bg-theme-200"
                 data-action="dropdown#toggle">
           <span data-field-label="${fieldId}">${multi ? "" : this.t("unselected")}</span>
           <i class="ri-arrow-down-s-fill text-gray-400 text-xs"></i>

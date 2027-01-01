@@ -9,7 +9,7 @@
   <% priority_sets = filter_options.fetch(:priority_sets) %>
   <% state_sets = filter_options.fetch(:state_sets) %>
 
-  <div class="bg-theme-300 px-5 py-3 border-b border-gray-200 flex flex-wrap items-center justify-between gap-3">
+  <div class="bg-theme-300 px-5 py-3 border-b border-theme-400 flex flex-wrap items-center justify-between gap-3">
     <div class="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-testid="ticket-filters">
       <% work_labels = { 'unfinished' => t('teams.dashboard.kpis.open_tickets'), 'overdue' => t('teams.dashboard.flyout_menu.overdue') } %>
       <% TicketAttributes::STATE_PHASES.each { |phase| work_labels[phase] = t("ticket_phases.#{phase}") } %>
@@ -145,7 +145,7 @@
   <%# Result count while a search is active; the empty state below covers
       the zero-result case. %>
   <% if params[:q].present? && tickets.any? %>
-    <div class="px-5 py-2 border-b border-gray-200 text-xs text-gray-500">
+    <div class="px-5 py-2 border-b border-theme-400 text-xs text-gray-500">
       <%= t('teams.dashboard.tickets.results_count_html', count: tickets.total_count, query: params[:q]) %>
     </div>
   <% end %>

@@ -4,7 +4,7 @@
 <% show  = !entry.blank? && entry.category != 'team' %>
 <% context, subject, excerpt = entry.context, entry.title, entry.excerpt if show %>
 <% if context || subject || excerpt %>
-  <div class="mt-2 rounded border border-gray-100 bg-gray-50 px-3 py-2.5 text-sm">
+  <div class="mt-2 rounded border border-theme-400 bg-theme-200 px-3 py-2.5 text-sm">
     <% if context %>
       <div class="mb-1 flex min-w-0 items-center gap-1 text-xs text-gray-400">
         <%= remix_icon(context == entry.team ? :team_line : :repo, extra_class: 'flex-shrink-0') %>
@@ -26,9 +26,9 @@
     <% case excerpt&.kind %>
     <% when :quote %>
       <% if full %>
-        <div class="prose prose-sm mt-2 max-w-none break-words border-l-2 border-gray-200 pl-3 text-sm"><%= inbox_markdown_html(excerpt.text) %></div>
+        <div class="prose prose-sm mt-2 max-w-none break-words border-l-2 border-theme-400 pl-3 text-sm"><%= inbox_markdown_html(excerpt.text) %></div>
       <% else %>
-        <p class="mt-1.5 line-clamp-2 break-words border-l-2 border-gray-200 pl-2 text-xs text-gray-500"><%= inbox_markdown_preview(excerpt.text) %></p>
+        <p class="mt-1.5 line-clamp-2 break-words border-l-2 border-theme-400 pl-2 text-xs text-gray-500"><%= inbox_markdown_preview(excerpt.text) %></p>
       <% end %>
     <% when :branches %>
       <div class="mt-1.5 flex min-w-0 flex-wrap items-center gap-1 text-xs text-gray-500">
@@ -39,7 +39,7 @@
       </div>
     <% when :state %>
       <div class="mt-1.5 text-xs text-gray-500">
-        <span class="rounded border border-gray-200 bg-white px-1.5 py-0.5 text-gray-600"><%= excerpt.text %></span>
+        <span class="rounded border border-theme-400 bg-white px-1.5 py-0.5 text-gray-600"><%= excerpt.text %></span>
       </div>
     <% end %>
   </div>

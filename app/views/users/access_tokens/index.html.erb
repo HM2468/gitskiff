@@ -31,7 +31,7 @@
   <% end %>
 
   <div class="rounded-lg border border-(--app-panel-border) bg-theme-200">
-    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 px-6 py-5">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-theme-400 px-6 py-5">
       <div class="min-w-0 flex-1">
         <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.access_tokens.title') %></h2>
         <p class="mt-1 text-sm text-gray-500"><%= t('profiles.access_tokens.subtitle') %></p>
@@ -54,7 +54,7 @@
                 <p class="truncate text-sm font-semibold text-gray-900" title="<%= token.name %>"><%= token.name %></p>
                 <span class="font-mono text-xs text-gray-500"><%= token.token_prefix %>…</span>
                 <% if token.revoked? %>
-                  <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600"><%= t('profiles.access_tokens.status.revoked') %></span>
+                  <span class="rounded-full bg-theme-300 px-2 py-0.5 text-xs font-medium text-gray-600"><%= t('profiles.access_tokens.status.revoked') %></span>
                 <% elsif token.expired? %>
                   <span class="rounded-full bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger"><%= t('profiles.access_tokens.status.expired') %></span>
                 <% end %>

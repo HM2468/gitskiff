@@ -290,7 +290,7 @@ export default class extends Controller {
     if (rc) {
       const avatar = avatarMarkup(rc.author, "w-5 h-5")
       rows.push(`
-        <div class="grid items-center px-4 py-2.5 bg-[#f6f8fa] border-b border-gray-200 text-xs"
+        <div class="grid items-center px-4 py-2.5 bg-theme-300 border-b border-theme-400 text-xs"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
           <span>${avatar}</span>
           <a class="font-semibold text-gray-900 truncate">${this._esc(rc.author?.name || "")}</a>
@@ -303,7 +303,7 @@ export default class extends Controller {
 
     ;(data.tree?.folders || []).forEach((folder) => {
       rows.push(`
-        <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-theme-200 transition-colors"
+        <div class="grid items-center px-4 py-2 border-b border-theme-400 hover:bg-theme-200 transition-colors"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
              data-path="${this._esc(folder.name)}">
           <span><i class="ri-folder-fill repo-folder-icon"></i></span>
@@ -317,7 +317,7 @@ export default class extends Controller {
 
     ;(data.tree?.files || []).forEach((file) => {
       rows.push(`
-        <div class="grid items-center px-4 py-2 border-b border-gray-200 last:border-b-0 hover:bg-theme-200 transition-colors"
+        <div class="grid items-center px-4 py-2 border-b border-theme-400 last:border-b-0 hover:bg-theme-200 transition-colors"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
              data-path="${this._esc(file.raw_path)}">
           <span class="text-gray-400"><i class="ri-file-text-line"></i></span>
@@ -331,8 +331,8 @@ export default class extends Controller {
     let readmeHtml = ""
     if (data.readme) {
       readmeHtml = `
-        <div class="border border-gray-200 rounded-md overflow-hidden">
-          <div class="flex items-center gap-2 px-4 py-2.5 bg-[#f6f8fa] border-b border-gray-200 text-sm font-semibold text-gray-700">
+        <div class="border border-theme-400 rounded-md overflow-hidden">
+          <div class="flex items-center gap-2 px-4 py-2.5 bg-theme-300 border-b border-theme-400 text-sm font-semibold text-gray-700">
             <i class="ri-file-text-line text-gray-500"></i>
             ${this._esc(data.readme.name)}
           </div>
@@ -346,7 +346,7 @@ export default class extends Controller {
     this.mainTreeTarget.classList.add("overflow-auto")
     this.mainTreeTarget.innerHTML =
       `
-      <div class="border border-gray-200 rounded-md overflow-hidden text-sm mb-4"
+      <div class="border border-theme-400 rounded-md overflow-hidden text-sm mb-4"
            data-controller="file-tree"
            data-file-tree-url-value="${logsUrl}">
         ${rows.join("")}

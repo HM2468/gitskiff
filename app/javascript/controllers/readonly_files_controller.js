@@ -114,7 +114,7 @@ export default class extends Controller {
           <span class="text-sm font-semibold text-gray-700">${this._escapeHtml(item.branch)}</span>
           <span class="text-xs text-gray-400" data-branch-count>(1)</span>
         </div>
-        <div class="border border-gray-200 rounded-lg overflow-hidden" data-branch-items></div>
+        <div class="border border-theme-400 rounded-lg overflow-hidden" data-branch-items></div>
       `
       this.listTarget.prepend(group)
     }
@@ -127,7 +127,8 @@ export default class extends Controller {
 
     const row = document.createElement("div")
     row.className =
-      "flex items-center justify-between px-4 py-3" + (container.children.length > 0 ? " border-t border-gray-100" : "")
+      "flex items-center justify-between px-4 py-3" +
+      (container.children.length > 0 ? " border-t border-theme-400" : "")
     row.dataset.readonlyItemId = item.id
     const confirmMessage = this.deleteConfirmMessageTemplateValue.replace("__PATH__", this._escapeHtml(item.path))
     row.innerHTML = `
@@ -143,7 +144,7 @@ export default class extends Controller {
         </button>
         <dialog data-modal-target="dialog"
                 data-action="click->modal#backdropClose"
-                class="m-auto rounded-2xl shadow-xl border border-gray-200 p-0 w-full max-w-sm text-left backdrop:bg-black/40">
+                class="m-auto rounded-2xl shadow-xl border border-theme-400 p-0 w-full max-w-sm text-left backdrop:bg-black/40">
           <div class="px-6 pt-6 pb-2">
             <h3 class="text-base font-semibold text-gray-900 mb-3">${this._escapeHtml(this.deleteConfirmTitleValue)}</h3>
             <p class="text-sm text-gray-700">${confirmMessage}</p>

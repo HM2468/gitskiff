@@ -125,7 +125,7 @@
         </div>
         <%# Same URL box as the empty-repository page: a click selects the
               whole address, the copy button reads the live text. %>
-        <div class="flex items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 pl-3 pr-1.5 py-1">
+        <div class="flex items-center gap-2 rounded-lg border border-theme-400 bg-theme-200 pl-3 pr-1.5 py-1">
           <code data-empty-setup-target="url"
                 class="min-w-0 flex-1 select-all break-all font-mono text-code text-gray-900"><%= summary[:https_url] %></code>
           <%= render 'shared/clipboard_btn',

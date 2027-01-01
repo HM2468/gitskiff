@@ -50,7 +50,7 @@
           </ul>
         </div>
         <% if column[:overflow] %>
-          <div class="border-t border-gray-200 px-4 py-2 text-center">
+          <div class="border-t border-theme-400 px-4 py-2 text-center">
             <%= link_to t('teams.dashboard.sprint_tickets.view_all'), team_sprint_path(team_path, sprint),
                   class: 'text-sm text-(--color-primary) hover:underline', data: { turbo_frame: '_top' } %>
           </div>

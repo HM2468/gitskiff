@@ -24,7 +24,7 @@
 
   <%# New form %>
   <div id="wh-form" data-collapse-target="panel"
-       class="hidden border border-gray-200 rounded-lg p-5 mb-6">
+       class="hidden border border-theme-400 rounded-lg p-5 mb-6">
     <h3 class="section-title mb-4"><%= t('repos.settings.web_hooks.add') %></h3>
 
     <%= form_with url: web_hook_path_for(:create), method: :post, data: { turbo: false } do %>
@@ -74,7 +74,7 @@
   <% else %>
     <div class="space-y-3" data-collapse-target="placeholder">
       <% @web_hooks.each do |hook| %>
-        <div class="border border-gray-200 rounded-lg bg-white">
+        <div class="border border-theme-400 rounded-lg bg-white">
           <div class="flex items-center gap-4 px-5 py-4">
             <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-2">

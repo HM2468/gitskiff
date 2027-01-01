@@ -11,7 +11,7 @@
               <span class="min-w-0 break-words"><%= row[:label] %></span>
               <span class="font-semibold tabular-nums"><%= row[:count] %></span>
             </span>
-            <span class="block h-1.5 rounded bg-gray-100" aria-hidden="true">
+            <span class="block h-1.5 rounded bg-theme-300" aria-hidden="true">
               <span class="block h-full rounded" style="width: <%= row[:count].fdiv(maximum) * 100 %>%; background-color: <%= row[:color] %>"></span>
             </span>
           <% end %>

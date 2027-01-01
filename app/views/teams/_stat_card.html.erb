@@ -9,7 +9,7 @@
   'blue' => 'bg-blue-50 text-blue-700 border-blue-100'
 } %>
 <% large = local_assigns[:size].to_s == 'lg' %>
-<% surface_classes = local_assigns[:glass] ? %q(glass-card) : %q(border border-gray-200 bg-white) %>
+<% surface_classes = local_assigns[:glass] ? %q(glass-card) : %q(border border-theme-400 bg-white) %>
 <% card_classes = "#{surface_classes} rounded-lg #{large ? 'p-6 flex flex-col gap-4' : 'px-5 py-4 flex items-center justify-between gap-4'} transition-colors" %>
 <% icon_classes = "#{large ? 'w-14 h-14 rounded-xl order-first' : 'w-10 h-10 rounded-lg'} border flex items-center justify-center flex-shrink-0 #{tones.fetch(tone, tones['sky'])}" %>
 <% content = capture do %>

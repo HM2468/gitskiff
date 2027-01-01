@@ -5,7 +5,7 @@
   <% state = if summary.failed.positive? then [ :error, 'text-danger' ]
              elsif summary.running.positive? || summary.missing.positive? then [ :check_running, 'text-warning' ]
              else [ :check_circle, 'text-success' ] end %>
-  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 border-b border-gray-100 text-sm">
+  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 border-b border-theme-400 text-sm">
     <%= remix_icon(state.first, extra_class: "#{state.last} text-xl flex-shrink-0") %>
     <p class="min-w-0 flex-1 text-gray-900 break-words">
       <%= t('cicd.summary', count: summary.total, passed: summary.passed, failed: summary.failed,

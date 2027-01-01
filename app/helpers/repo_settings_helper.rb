@@ -18,7 +18,7 @@ module RepoSettingsHelper
       tag.span('—', class: 'text-gray-400', role: 'img', aria: { label: })
     else
       tag.span(label,
-               class: 'inline-flex max-w-full items-center whitespace-nowrap rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600',
+               class: 'inline-flex max-w-full items-center whitespace-nowrap rounded-full bg-theme-300 px-2 py-0.5 text-xs text-gray-600',
                title: t("manuals.repo_roles.matrix.legend.#{value}"))
     end
   end

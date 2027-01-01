@@ -79,7 +79,7 @@
               </div>
               <div class="glass-card rounded-lg overflow-hidden" data-branch-items>
                 <% items.each_with_index do |item, idx| %>
-                  <div class="flex items-center justify-between px-4 py-3 <%= idx > 0 ? 'border-t border-gray-100' : '' %>"
+                  <div class="flex items-center justify-between px-4 py-3 <%= idx > 0 ? 'border-t border-theme-400' : '' %>"
                        data-readonly-item-id="<%= item.id %>">
                     <div class="flex items-center gap-2">
                       <% if item.path.end_with?('/') %>

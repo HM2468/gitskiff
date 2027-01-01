@@ -22,7 +22,7 @@
 <% end %>
 <% if @can_edit %>
   <%= render layout: 'shared/dropdown', locals: { trigger: header,
-        wrapper_class: 'relative border-t border-gray-100 pt-4',
+        wrapper_class: 'relative border-t border-theme-400 pt-4',
         controllers: 'ticket-select',
         dir: '4:30',
         data: { action: 'search-box:search->ticket-select#search', 'ticket-select-mode-value': 'sync', 'ticket-select-url-value': repo_update_pull_request_path(params[:namespace], params[:repo_path], iid: @pull_request.iid), 'ticket-select-remote-url-value': "#{@ticket_candidates_url}", 'ticket-select-per-page-value': "#{ApplicationController::PAGE_SIZE_MD}", 'ticket-select-linked-value': "#{@linked_tickets.map(&:id).to_json}" },
@@ -37,5 +37,5 @@
            data-failed-text="<%= t('repos.pull_requests.show.sidebar.tickets_update_failed') %>"></div>
   <% end %>
 <% else %>
-  <div class="relative border-t border-gray-100 pt-4"><%= header %></div>
+  <div class="relative border-t border-theme-400 pt-4"><%= header %></div>
 <% end %>

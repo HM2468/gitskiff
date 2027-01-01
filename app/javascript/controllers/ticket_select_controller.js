@@ -184,7 +184,7 @@ export default class extends Controller {
       if (!meta) return
       const chip = document.createElement("span")
       chip.className =
-        "inline-flex max-w-full items-center gap-1 rounded-full bg-gray-100 py-0.5 pl-2 pr-1 text-xs text-gray-700"
+        "inline-flex max-w-full items-center gap-1 rounded-full bg-theme-300 py-0.5 pl-2 pr-1 text-xs text-gray-700"
 
       const text = document.createElement("span")
       text.className = "truncate"

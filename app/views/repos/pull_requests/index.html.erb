@@ -17,7 +17,7 @@
     <%# Labels link — team repos only (labels are managed in team settings) %>
     <% if @repo.team_scoped? %>
       <%= link_to team_labels_path(@repo.team.complete_path.presence || @repo.team.path),
-            class: 'flex h-(--control-height) items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 border border-gray-200 rounded-lg px-3 bg-white' do %>
+            class: 'flex h-(--control-height) items-center gap-1.5 text-sm text-gray-600 hover:text-gray-900 border border-theme-400 rounded-lg px-3 bg-white' do %>
         <%= remix_icon(:tag, extra_class: 'text-sm') %>
         <%= t('repos.pull_requests.index.labels') %>
       <% end %>
@@ -36,7 +36,7 @@
     <div class="flex items-center justify-between px-4 py-2.5 flex-wrap gap-y-2 bg-theme-200 <%= 'list-divider' if @prs.empty? %>">
 
       <%# State tabs %>
-      <% count_badge_class = "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gray-100 px-1 text-xs tabular-nums" %>
+      <% count_badge_class = "inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-theme-300 px-1 text-xs tabular-nums" %>
       <div class="flex flex-wrap items-center gap-1.5">
         <%= link_to url_for_filters(base_path, @filters, state: 'open'),
               aria: { label: t('repos.pull_requests.index.open_count', count: @open_count) },
@@ -115,7 +115,7 @@
       </ul>
 
       <% if @prs.total_pages > 1 %>
-        <div class="flex items-center justify-center gap-2 px-4 py-3 border-t border-gray-100">
+        <div class="flex items-center justify-center gap-2 px-4 py-3 border-t border-theme-400">
           <%= paginate @prs %>
         </div>
       <% end %>

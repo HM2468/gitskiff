@@ -52,7 +52,7 @@
                     <% hidden_count = branches.count { |b| !@visible_branches.include?(b) } %>
                     <% branches.each do |branch| %>
                       <% visible = @visible_branches.include?(branch) %>
-                      <% color_classes = branch == @repo.default_branch ? 'bg-info-bg text-(--color-primary)' : 'bg-gray-100 text-gray-500' %>
+                      <% color_classes = branch == @repo.default_branch ? 'bg-info-bg text-(--color-primary)' : 'bg-theme-300 text-gray-600' %>
                       <%= content_tag :span,
                             class: [ 'inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-xs', color_classes, ('!hidden' unless visible) ],
                             data: ({ lfs_branch_badges_target: 'extra' } unless visible) do %>

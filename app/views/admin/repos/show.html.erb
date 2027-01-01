@@ -75,7 +75,7 @@
 
   <%# Transfer dialog %>
   <dialog data-delete-confirm-target="transferDialog"
-          class="m-auto h-fit w-full max-w-md rounded-xl border border-gray-200 shadow-xl p-6 backdrop:bg-black/40">
+          class="m-auto h-fit w-full max-w-md rounded-xl border border-theme-400 shadow-xl p-6 backdrop:bg-black/40">
     <h3 class="section-title mb-2"><%= t('admin.repos.transfer.title') %></h3>
     <p class="text-sm text-gray-600 mb-4"><%= t('admin.repos.transfer.desc') %></p>
     <%= form_with url: transfer_admin_repo_path(@repo.id), method: :post do %>
@@ -95,7 +95,7 @@
 
   <%# Restore dialog %>
   <dialog data-delete-confirm-target="restoreDialog"
-          class="m-auto h-fit w-full max-w-md rounded-xl border border-gray-200 shadow-xl p-6 backdrop:bg-black/40">
+          class="m-auto h-fit w-full max-w-md rounded-xl border border-theme-400 shadow-xl p-6 backdrop:bg-black/40">
     <h3 class="section-title mb-2"><%= t('admin.repos.backup.restore_title') %></h3>
     <p class="text-sm text-gray-600 mb-4"><%= t('admin.repos.backup.restore_warning') %></p>
     <%= form_with url: restore_admin_repo_path(@repo.id), method: :post do %>
@@ -111,7 +111,7 @@
 
   <%# Delete dialog %>
   <dialog data-delete-confirm-target="dialog"
-          class="m-auto h-fit w-full max-w-md rounded-xl border border-gray-200 shadow-xl p-6 backdrop:bg-black/40">
+          class="m-auto h-fit w-full max-w-md rounded-xl border border-theme-400 shadow-xl p-6 backdrop:bg-black/40">
     <h3 class="section-title mb-2"><%= t('admin.repos.delete.title') %></h3>
     <p class="text-sm text-gray-600 mb-4"><%= t('admin.repos.delete.desc') %></p>
     <%= form_with url: admin_repo_path(@repo.id), method: :delete do %>

@@ -25,7 +25,7 @@
     <%# Branch selectors row %>
     <% branches_url = repo_refs_path(params[:namespace], params[:repo_path], type: 'branches') %>
     <% new_pr_url   = repo_new_pull_request_path(params[:namespace], params[:repo_path]) %>
-    <div class="flex items-center gap-2 border border-gray-200 rounded-lg bg-gray-50 px-3 py-2"
+    <div class="flex items-center gap-2 border border-theme-400 rounded-lg bg-theme-200 px-3 py-2"
          data-controller="pr-branch-selector"
          data-pr-branch-selector-url-value="<%= new_pr_url %>">
       <%= remix_icon(:prs, extra_class: 'text-gray-400 text-base flex-shrink-0') %>
@@ -59,7 +59,7 @@
       <%= f.text_field :title,
             value: @suggested_title,
             placeholder: t('repos.pull_requests.new.title_placeholder'),
-            class: "w-full border border-gray-300 rounded-md px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
+            class: "w-full border border-theme-400 rounded-md px-3 py-2 text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent",
             required: true,
             data: { pr_draft_target: "title", action: "input->pr-draft#scheduleSave" } %>
     </div>
@@ -77,7 +77,7 @@
       <div>
         <label class="block text-sm font-medium text-gray-600 mb-1"><%= t('repos.pull_requests.new.reviewers_label') %></label>
         <% if @policy_enforced_reviewers.any? %>
-          <div class="flex flex-wrap items-center gap-2 border border-gray-200 rounded-md bg-gray-50 px-3 py-1.5 min-h-(--control-height)">
+          <div class="flex flex-wrap items-center gap-2 border border-theme-400 rounded-md bg-theme-200 px-3 py-1.5 min-h-(--control-height)">
             <% @policy_enforced_reviewers.each do |u| %>
               <span class="inline-flex items-center px-2 py-0.5 rounded-full bg-gray-200 text-xs text-gray-700"><%= u[:name] %></span>
             <% end %>
@@ -145,21 +145,21 @@
       <label class="flex items-center gap-2 cursor-pointer select-none">
         <%= f.check_box :draft,
               checked: @draft_options[:draft] == "1" || @draft_options[:draft] == true,
-              class: "w-4 h-4 rounded border-gray-300 text-(--color-primary) focus:ring-blue-500",
+              class: "w-4 h-4 rounded border-theme-400 text-(--color-primary) focus:ring-blue-500",
               data: { pr_draft_target: "optDraft", action: "change->pr-draft#scheduleSave" } %>
         <%= t('repos.pull_requests.new.set_as_draft') %>
       </label>
       <label class="flex items-center gap-2 cursor-pointer select-none">
         <%= f.check_box :prune_branch,
               checked: @draft_options[:prune_branch] == "1" || @draft_options[:prune_branch] == true,
-              class: "w-4 h-4 rounded border-gray-300 text-(--color-primary) focus:ring-blue-500",
+              class: "w-4 h-4 rounded border-theme-400 text-(--color-primary) focus:ring-blue-500",
               data: { pr_draft_target: "optPrune", action: "change->pr-draft#scheduleSave" } %>
         <%= t('repos.pull_requests.new.prune_branch') %>
       </label>
       <label class="flex items-center gap-2 cursor-pointer select-none">
         <%= f.check_box :close_related_ticket,
               checked: @draft_options.key?(:close_related_ticket) ? (@draft_options[:close_related_ticket] == "1" || @draft_options[:close_related_ticket] == true) : true,
-              class: "w-4 h-4 rounded border-gray-300 text-(--color-primary) focus:ring-blue-500",
+              class: "w-4 h-4 rounded border-theme-400 text-(--color-primary) focus:ring-blue-500",
               data: { pr_draft_target: "optCloseTicket", action: "change->pr-draft#scheduleSave" } %>
         <%= t('repos.pull_requests.new.close_related_ticket') %>
       </label>

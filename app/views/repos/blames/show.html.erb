@@ -20,7 +20,7 @@
   </div>
 
   <%# Metadata bar %>
-  <div class="border border-gray-200 rounded-t-md bg-[#f6f8fa] px-4 py-2 flex items-center gap-3 flex-wrap text-xs text-gray-600">
+  <div class="border border-theme-400 rounded-t-md bg-theme-300 px-4 py-2 flex items-center gap-3 flex-wrap text-xs text-gray-600">
     <span class="inline-flex items-center gap-1 font-mono text-gray-900">
       <%= remix_icon(:branch, extra_class: 'text-sm text-gray-500') %><%= @blame[:ref] %>
     </span>
@@ -34,15 +34,15 @@
   </div>
 
   <%# Blame body: commit column (sticky) + line numbers + code %>
-  <div class="border border-t-0 border-gray-200 rounded-b-md overflow-x-auto">
+  <div class="border border-t-0 border-theme-400 rounded-b-md overflow-x-auto">
     <% if @blame[:groups].empty? %>
       <div class="px-6 py-10 text-center text-sm text-gray-500"><%= t('repos.blame.empty') %></div>
     <% else %>
       <div class="blame-view highlight min-w-max">
         <% @blame[:groups].each_with_index do |group, gidx| %>
           <% commit = group[:commit] %>
-          <div class="flex <%= 'border-t border-gray-200' if gidx > 0 %>">
-            <div class="blame-commit sticky left-0 z-10 w-80 flex-shrink-0 bg-white border-r border-gray-200 px-3 flex items-start gap-2 text-xs text-gray-600">
+          <div class="flex <%= 'border-t border-theme-400' if gidx > 0 %>">
+            <div class="blame-commit sticky left-0 z-10 w-80 flex-shrink-0 bg-white border-r border-theme-400 px-3 flex items-start gap-2 text-xs text-gray-600">
               <% if (author = commit.author) %>
                 <%= render 'shared/avatar', subject: author, size: :xs, link: true %>
               <% else %>

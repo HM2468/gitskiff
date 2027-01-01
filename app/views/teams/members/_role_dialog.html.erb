@@ -1,8 +1,8 @@
 <%# Shared "change role" dialog, opened by team-member-dialog#open. locals: role_options %>
 <dialog id="team-member-role-dialog" data-action="click->team-member-dialog#backdropClose"
-        class="mx-auto mt-24 mb-auto w-full max-w-md overflow-visible rounded-xl border border-gray-200 p-0 shadow-xl backdrop:bg-black/40">
+        class="mx-auto mt-24 mb-auto w-full max-w-md overflow-visible rounded-xl border border-theme-400 p-0 shadow-xl backdrop:bg-black/40">
   <%= form_with url: '#', method: :patch, local: true do %>
-    <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-6 py-4">
+    <div class="flex items-center justify-between rounded-t-xl border-b border-theme-400 bg-white px-6 py-4">
       <h2 class="section-title"><%= t('teams.members.role_dialog.title') %></h2>
       <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="team-member-dialog#close" aria-label="<%= t('common.close') %>">
         <%= remix_icon(:close) %>

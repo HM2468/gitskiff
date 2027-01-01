@@ -24,7 +24,7 @@
 
   <%# Existing attachments (edit mode) %>
   <% if existing.any? %>
-    <div class="mb-3 border border-gray-200 rounded-md list-dividers bg-white">
+    <div class="mb-3 border border-theme-400 rounded-md list-dividers bg-white">
       <% existing.each do |af| %>
         <div class="flex items-center gap-2 px-4 py-2.5 text-sm" data-attach-id="<%= af.id %>">
           <%= remix_icon(:attachment, extra_class: 'text-gray-400 flex-shrink-0') %>
@@ -49,13 +49,13 @@
   <%# Drop zone %>
   <div data-uploader-target="dropzone"
        data-action="click->uploader#triggerFilePicker"
-       class="border-2 border-dashed border-gray-300 rounded-md px-6 py-8 text-center cursor-pointer hover:border-gray-400 transition-colors">
+       class="border-2 border-dashed border-theme-400 rounded-md px-6 py-8 text-center cursor-pointer hover:border-gray-400 transition-colors">
     <%= remix_icon(:upload, extra_class: 'text-2xl text-gray-300 mx-auto block mb-2') %>
     <p class="text-sm text-gray-500"><%= hint %></p>
   </div>
 
   <%# Newly uploaded files list (appended by JS) %>
   <div data-uploader-target="list"
-       class="mt-2 list-dividers border border-gray-200 rounded-md bg-white empty:hidden"></div>
+       class="mt-2 list-dividers border border-theme-400 rounded-md bg-white empty:hidden"></div>
 
 </div>

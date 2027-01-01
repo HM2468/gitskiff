@@ -5,7 +5,7 @@
     <h1 class="text-2xl font-semibold text-gray-900"><%= t('profiles.oauth_applications.new_application') %></h1>
   </div>
 
-  <div class="rounded-lg border border-gray-200 bg-white">
+  <div class="rounded-lg border border-theme-400 bg-white">
     <%= render 'form', app: @application,
           url: profile_create_oauth_application_path(namespace: current_user.username),
           logo_required: true %>

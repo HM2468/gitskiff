@@ -13,7 +13,7 @@
         <%= t('teams.settings.templates.custom_badge') %>
       </span>
     <% else %>
-      <span class="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600">
+      <span class="inline-flex items-center rounded-full bg-theme-300 px-2 py-0.5 text-xs font-medium text-gray-600">
         <%= t('teams.settings.templates.system_badge') %>
       </span>
     <% end %>
@@ -34,7 +34,7 @@
     <% end %>
 
     <% if @record %>
-      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-theme-400 pt-4">
         <p class="min-w-0 flex-1 break-words text-sm text-gray-500"><%= t('teams.settings.templates.reset_hint') %></p>
         <%= button_to team_template_reset_target_path(@team_ns, @kind, @ticket_type),
               method: :delete, class: 'btn btn-md btn-danger-outline gap-1.5',
@@ -44,7 +44,7 @@
         <% end %>
       </div>
 
-      <details class="rounded-lg border border-gray-200">
+      <details class="rounded-lg border border-theme-400">
         <summary class="cursor-pointer px-4 py-2 text-sm font-medium text-gray-700"><%= t('teams.settings.templates.view_system') %></summary>
         <pre class="code-sample whitespace-pre-wrap break-words border-t px-4 py-3 text-xs"><%= @system_content.presence || t('teams.settings.templates.system_empty') %></pre>
       </details>

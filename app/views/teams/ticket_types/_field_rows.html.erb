@@ -5,7 +5,7 @@
   </tr>
 <% else %>
   <% fields.each do |field| %>
-    <tr class="border-b border-gray-100 last:border-0">
+    <tr class="border-b border-theme-400 last:border-0">
       <td class="w-2/5 py-3.5 pr-6 align-middle text-sm font-medium text-gray-900"><%= field.display_name %></td>
       <td class="py-3.5 align-middle">
         <div class="flex flex-wrap items-center gap-2">
@@ -14,7 +14,7 @@
             <span class="rounded-full bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger"><%= t('teams.settings.ticket_type.required') %></span>
           <% end %>
           <% if field.is_system? %>
-            <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500"><%= t('teams.settings.ticket_type.system_field') %></span>
+            <span class="rounded-full bg-theme-300 px-2 py-0.5 text-xs font-medium text-gray-600"><%= t('teams.settings.ticket_type.system_field') %></span>
           <% end %>
         </div>
       </td>

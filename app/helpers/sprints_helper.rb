@@ -2,7 +2,7 @@
 
 module SprintsHelper
   SPRINT_STATUS_BADGE_CLASSES = {
-    'planned' => 'bg-gray-100 text-gray-700',
+    'planned' => 'bg-theme-300 text-gray-700',
     'active' => 'bg-info-bg text-info',
     'completed' => 'bg-success-bg text-success'
   }.freeze

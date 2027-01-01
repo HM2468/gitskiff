@@ -6,8 +6,8 @@
 <p class="mb-6 text-sm text-gray-500"><%= t('notification_settings.description') %></p>
 
 <%# Channel master switches %>
-<section class="mb-6 overflow-hidden rounded-lg border border-gray-200">
-  <h3 class="border-b border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-900"><%= t('notification_settings.master.title') %></h3>
+<section class="mb-6 overflow-hidden rounded-lg border border-theme-400">
+  <h3 class="border-b border-theme-400 bg-theme-200 px-4 py-2.5 text-sm font-semibold text-gray-900"><%= t('notification_settings.master.title') %></h3>
   <div class="list-dividers">
     <% @settings.channels.each do |channel| %>
       <div class="flex items-center justify-between gap-4 px-4 py-3">
@@ -31,10 +31,10 @@
 </section>
 
 <%# Event x channel matrix %>
-<section class="mb-6 overflow-x-auto rounded-lg border border-gray-200">
+<section class="mb-6 overflow-x-auto rounded-lg border border-theme-400">
   <table class="w-full text-sm">
     <thead class="bg-theme-300 text-left">
-      <tr class="border-b border-gray-200">
+      <tr class="border-b border-theme-400">
         <th class="px-4 py-2.5 font-semibold text-gray-900"><%= t('notification_settings.event') %></th>
         <% @settings.channels.each do |channel| %>
           <th class="px-4 py-2.5 text-center font-semibold text-gray-900">
@@ -49,13 +49,13 @@
     </thead>
     <tbody>
       <% @settings.matrix.each do |category, events| %>
-        <tr class="border-b border-gray-100 bg-theme-300">
+        <tr class="border-b border-theme-400 bg-theme-300">
           <td colspan="<%= @settings.channels.size + 1 %>" class="px-4 py-2 text-xs font-semibold uppercase tracking-wide text-gray-500">
             <%= EventBus::Registry.category_label(category) %>
           </td>
         </tr>
         <% events.each do |event_key, cells| %>
-          <tr class="border-b border-gray-100 last:border-b-0">
+          <tr class="border-b border-theme-400 last:border-b-0">
             <td class="px-4 py-2.5 break-words text-gray-800"><%= EventBus::Registry.label(event_key) %></td>
             <% @settings.channels.each do |channel| %>
               <td class="w-28 px-4 py-2.5 text-center">

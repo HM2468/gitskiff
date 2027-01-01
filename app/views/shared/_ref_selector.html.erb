@@ -48,7 +48,7 @@
   <%# Dropdown panel %>
   <div data-ref-selector-target="panel"
        class="dropdown-menu hidden <%= align == :right ? 'right-0' : 'left-0' %> top-full <%= panel_width %>">
-    <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-theme-400">
       <span class="text-sm font-semibold text-gray-900" data-ref-selector-target="panelTitle"></span>
       <button type="button" data-action="click->ref-selector#close" class="text-gray-400 hover:text-gray-600" aria-label="<%= t('common.close') %>">
         <%= remix_icon(:close, extra_class: 'text-lg') %>
@@ -58,7 +58,7 @@
         partial's `search_placeholder` local. %>
     <%= render 'shared/dropdown_search', placeholder: search_placeholder, data: { ref_selector_target: 'search' } %>
     <% if tags_enabled %>
-      <div class="flex border-b border-gray-200">
+      <div class="flex border-b border-theme-400">
         <button type="button" data-action="click->ref-selector#showBranches" data-ref-selector-target="branchesTab"
                 class="flex-1 py-2 text-sm border-b-2 tab-active"></button>
         <button type="button" data-action="click->ref-selector#showTags" data-ref-selector-target="tagsTab"

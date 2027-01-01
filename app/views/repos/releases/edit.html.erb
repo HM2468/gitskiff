@@ -13,7 +13,7 @@
     <%= render 'shared/back_button' %>
   </div>
 
-  <div class="border-t border-gray-200 pt-6">
+  <div class="border-t border-theme-400 pt-6">
     <%= render 'form',
                release: @release,
                form_url: repo_update_release_path(params[:namespace], params[:repo_path], @release.id),

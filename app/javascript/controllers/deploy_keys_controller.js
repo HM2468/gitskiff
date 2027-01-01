@@ -79,32 +79,32 @@ export default class extends Controller {
     if (badge) {
       if (data.enabled) {
         badge.textContent = this.enabledLabelValue
-        badge.className = badge.className.replace("bg-gray-100 text-gray-500", "bg-success-bg text-success")
+        badge.className = badge.className.replace("bg-theme-300 text-gray-600", "bg-success-bg text-success")
       } else {
         badge.textContent = this.readOnlyLabelValue
-        badge.className = badge.className.replace("bg-success-bg text-success", "bg-gray-100 text-gray-500")
+        badge.className = badge.className.replace("bg-success-bg text-success", "bg-theme-300 text-gray-600")
       }
     }
     btn.dataset.enabled = String(data.enabled)
   }
 
   _insertItem(item) {
-    const enabledClass = item.enabled ? "bg-success-bg text-success" : "bg-gray-100 text-gray-500"
+    const enabledClass = item.enabled ? "bg-success-bg text-success" : "bg-theme-300 text-gray-600"
     const enabledLabel = item.enabled ? this.enabledLabelValue : this.readOnlyLabelValue
     const lockIcon = item.enabled ? "ri-lock-line" : "ri-lock-unlock-line"
     const addedAtLabel = this.addedAtLabelValue
 
     // Ensure list container exists
-    let container = this.listTarget.querySelector(".border.border-gray-200.rounded-lg")
+    let container = this.listTarget.querySelector(".border.border-theme-400.rounded-lg")
     if (!container) {
       container = document.createElement("div")
-      container.className = "border border-gray-200 rounded-lg overflow-hidden"
+      container.className = "border border-theme-400 rounded-lg overflow-hidden"
       this.listTarget.prepend(container)
     }
 
     const hasSiblings = container.children.length > 0
     const row = document.createElement("div")
-    row.className = `flex items-start justify-between px-5 py-4 ${hasSiblings ? "border-t border-gray-100" : ""} bg-white`
+    row.className = `flex items-start justify-between px-5 py-4 ${hasSiblings ? "border-t border-theme-400" : ""} bg-white`
     row.dataset.deployKeyId = item.id
     row.innerHTML = `
       <div class="flex-1 min-w-0 mr-4">

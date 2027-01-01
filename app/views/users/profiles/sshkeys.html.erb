@@ -10,7 +10,7 @@
     <p class="mt-1 text-sm text-gray-500"><%= t('profiles.sshkeys.page_subtitle') %></p>
   </div>
 
-  <div class="border-b border-gray-200">
+  <div class="border-b border-theme-400">
     <nav class="-mb-px flex gap-2" aria-label="<%= t('profiles.sshkeys.tabs_label') %>">
       <% [
         [ 'ssh', t('profiles.sshkeys.ssh_tab'), @keys.size ],
@@ -23,7 +23,7 @@
                 data-action="tabs#switch"
                 class="border-b-2 px-3 py-3 text-sm font-medium transition-colors <%= active ? 'tab-active' : 'tab-inactive' %>">
           <%= label %>
-          <span class="ml-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-500"><%= count %></span>
+          <span class="ml-1 rounded-full bg-theme-300 px-2 py-0.5 text-xs text-gray-600"><%= count %></span>
         </button>
       <% end %>
     </nav>
@@ -31,7 +31,7 @@
 
   <section data-tabs-target="panel" data-tab="ssh" class="<%= 'hidden' unless @active_key_tab == 'ssh' %>">
     <div data-controller="collapse" class="rounded-lg border border-(--app-panel-border) bg-theme-200">
-      <div class="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-5">
+      <div class="flex items-start justify-between gap-4 border-b border-theme-400 px-6 py-5">
         <div>
           <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.sshkeys.title') %></h2>
           <p class="mt-1 text-sm text-gray-500"><%= t('profiles.sshkeys.subtitle') %></p>
@@ -42,7 +42,7 @@
 
       <div data-collapse-target="panel"
            data-has-errors="<%= ssh_form_open %>"
-           class="<%= 'hidden' unless ssh_form_open %> border-b border-gray-200 px-6 py-5">
+           class="<%= 'hidden' unless ssh_form_open %> border-b border-theme-400 px-6 py-5">
         <h3 class="mb-4 text-base font-semibold text-gray-800"><%= t('profiles.sshkeys.new_key') %></h3>
         <%= form_with model: @key,
               url: profile_create_key_path(namespace: current_user.username),
@@ -81,7 +81,7 @@
             <div class="glass-card flex items-start gap-4 rounded-lg px-6 py-5">
               <div class="flex flex-col items-center gap-1.5 pt-1 shrink-0">
                 <%= remix_icon('ri-key-2-line', extra_class: 'text-2xl text-gray-500') %>
-                <span class="rounded border border-gray-300 px-1.5 py-0.5 font-mono text-xs leading-none text-gray-500">SSH</span>
+                <span class="rounded border border-theme-400 px-1.5 py-0.5 font-mono text-xs leading-none text-gray-500">SSH</span>
               </div>
               <div class="min-w-0 flex-1">
                 <p class="mb-0.5 text-sm font-semibold text-gray-900"><%= key.title %></p>
@@ -112,7 +112,7 @@
 
   <section data-tabs-target="panel" data-tab="gpg" class="<%= 'hidden' unless @active_key_tab == 'gpg' %>">
     <div data-controller="collapse" class="rounded-lg border border-(--app-panel-border) bg-theme-200">
-      <div class="flex items-start justify-between gap-4 border-b border-gray-200 px-6 py-5">
+      <div class="flex items-start justify-between gap-4 border-b border-theme-400 px-6 py-5">
         <div>
           <h2 class="text-lg font-semibold text-gray-900"><%= t('profiles.sshkeys.gpg_title') %></h2>
           <p class="mt-1 text-sm text-gray-500"><%= t('profiles.sshkeys.gpg_subtitle') %></p>
@@ -123,7 +123,7 @@
 
       <div data-collapse-target="panel"
            data-has-errors="<%= gpg_form_open %>"
-           class="<%= 'hidden' unless gpg_form_open %> border-b border-gray-200 px-6 py-5">
+           class="<%= 'hidden' unless gpg_form_open %> border-b border-theme-400 px-6 py-5">
         <h3 class="mb-4 text-base font-semibold text-gray-800"><%= t('profiles.sshkeys.gpg_new_key') %></h3>
         <%= form_with model: @gpg_key,
               url: profile_create_key_path(namespace: current_user.username),
@@ -155,7 +155,7 @@
             <div class="glass-card flex items-start gap-4 rounded-lg px-6 py-5">
               <div class="flex flex-col items-center gap-1.5 pt-1 shrink-0">
                 <%= remix_icon('ri-shield-keyhole-line', extra_class: 'text-2xl text-gray-500') %>
-                <span class="rounded border border-gray-300 px-1.5 py-0.5 font-mono text-xs leading-none text-gray-500">GPG</span>
+                <span class="rounded border border-theme-400 px-1.5 py-0.5 font-mono text-xs leading-none text-gray-500">GPG</span>
               </div>
               <div class="min-w-0 flex-1">
                 <div class="mb-0.5 flex flex-wrap items-center gap-2">
@@ -163,7 +163,7 @@
                   <% if gpg_key.verified? %>
                     <span class="rounded-full bg-success-bg px-2 py-0.5 text-xs font-medium text-success"><%= t('profiles.sshkeys.gpg_verified') %></span>
                   <% else %>
-                    <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500"><%= t('profiles.sshkeys.gpg_unverified') %></span>
+                    <span class="rounded-full bg-theme-300 px-2 py-0.5 text-xs font-medium text-gray-600"><%= t('profiles.sshkeys.gpg_unverified') %></span>
                   <% end %>
                 </div>
                 <p class="mb-1 break-all font-mono text-xs text-gray-400"><%= gpg_key.fingerprint %></p>
@@ -176,7 +176,7 @@
                 <% if gpg_key.user_infos.any? %>
                   <div class="mb-1 flex flex-wrap gap-1.5">
                     <% gpg_key.emails_with_verified_status.each do |email, verified| %>
-                      <span class="rounded-full px-2 py-0.5 text-xs <%= verified ? 'bg-success-bg text-success' : 'bg-gray-100 text-gray-500' %>">
+                      <span class="rounded-full px-2 py-0.5 text-xs <%= verified ? 'bg-success-bg text-success' : 'bg-theme-300 text-gray-600' %>">
                         <%= email %>
                       </span>
                     <% end %>

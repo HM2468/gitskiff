@@ -88,7 +88,7 @@ export default class extends Controller {
 
   _addPendingItem(name) {
     const el = document.createElement("div")
-    el.className = "flex items-center gap-2 text-sm py-1.5 border-b border-gray-100 last:border-0"
+    el.className = "flex items-center gap-2 text-sm py-1.5 border-b border-theme-400 last:border-0"
     el.dataset.attachId = ""
     el.innerHTML = `
       <i class="ri-attachment-2 text-gray-400 flex-shrink-0"></i>

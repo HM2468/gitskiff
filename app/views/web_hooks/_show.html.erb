@@ -43,7 +43,7 @@
   <% end %>
 
   <%# Delivery: several dependent fields, so an explicit Save %>
-  <div class="rounded-lg border border-gray-200 bg-white p-5">
+  <div class="rounded-lg border border-theme-400 bg-white p-5">
     <h2 class="section-title mb-4"><%= t('repos.settings.web_hooks.delivery_settings') %></h2>
     <%= form_with url: update_url, method: :patch,
                   data: { controller: 'web-hook-save', action: 'submit->web-hook-save#submit', error_message: save_failed } do %>
@@ -53,7 +53,7 @@
   </div>
 
   <%# Events: every checkbox saves the whole list right away %>
-  <div class="rounded-lg border border-gray-200 bg-white p-5">
+  <div class="rounded-lg border border-theme-400 bg-white p-5">
     <h2 class="section-title"><%= t('repos.settings.web_hooks.events_label') %></h2>
     <p class="mb-4 mt-1 text-xs text-gray-400"><%= t('repos.settings.web_hooks.events_hint') %></p>
     <%= form_with url: update_url, method: :patch,

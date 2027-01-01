@@ -72,11 +72,11 @@
       .phase-column-list   the cards' 2px gutter — with the cards' px-3.5 it
                            puts their text flush with the band's px-4. */
   .phase-column {
-    @apply flex min-w-0 flex-col rounded-xl border border-gray-200;
+    @apply flex min-w-0 flex-col rounded-xl border border-theme-400;
     background-color: var(--input-bg);
   }
   .phase-column-header {
-    @apply flex items-center gap-2 rounded-t-[11px] border-b border-gray-200 px-4 py-2.5;
+    @apply flex items-center gap-2 rounded-t-[11px] border-b border-theme-400 px-4 py-2.5;
   }
   .phase-column-title {
     @apply flex min-w-0 items-center;
@@ -309,7 +309,7 @@
   }
 
   .gs-protocol-switch {
-    @apply inline-flex gap-1 rounded-lg border border-gray-200 bg-gray-100 p-1;
+    @apply inline-flex gap-1 rounded-lg border border-theme-400 bg-theme-300 p-1;
   }
   .gs-protocol-option {
     @apply rounded-md text-gray-600 hover:bg-theme-200 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-sky-600 focus-visible:ring-offset-2;

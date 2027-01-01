@@ -1,12 +1,12 @@
 <%# No sprint is running: start a planned one right here, or go planning.
     locals: team_path, planned_sprints, can_update %>
-<section class="rounded-xl border border-gray-200 bg-white p-6">
+<section class="rounded-xl border border-theme-400 bg-white p-6">
   <%= render 'shared/empty_state', icon: :sprint_planned,
         title: t('teams.dashboard.sprint_tickets.no_active'),
         description: t('teams.dashboard.sprint_tickets.no_active_hint') %>
 
   <% if planned_sprints.any? %>
-    <ul class="mt-6 list-dividers border-t border-gray-100">
+    <ul class="mt-6 list-dividers border-t border-theme-400">
       <% planned_sprints.each do |sprint| %>
         <li class="flex flex-wrap items-center justify-between gap-3 py-3">
           <div class="min-w-0">

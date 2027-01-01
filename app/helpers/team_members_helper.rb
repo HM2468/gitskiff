@@ -8,9 +8,9 @@ module TeamMembersHelper
     TeamRole::MAINTAINER => [ 'bg-indigo-50 text-indigo-700 ring-indigo-200',   'bg-indigo-500' ],
     TeamRole::DEVELOPER  => [ 'bg-sky-50 text-sky-700 ring-sky-200',             'bg-sky-500' ],
     TeamRole::MEMBER     => [ 'bg-green-50 text-green-700 ring-green-200', 'bg-green-500' ],
-    TeamRole::CONTRACTOR => [ 'bg-gray-100 text-gray-600 ring-gray-200',         'bg-gray-400' ]
+    TeamRole::CONTRACTOR => [ 'bg-theme-300 text-gray-600 ring-gray-200',         'bg-gray-400' ]
   }.freeze
-  DEFAULT_ROLE_STYLE = [ 'bg-gray-50 text-gray-600 ring-gray-200', 'bg-gray-400' ].freeze
+  DEFAULT_ROLE_STYLE = [ 'bg-theme-200 text-gray-600 ring-gray-200', 'bg-gray-400' ].freeze
 
   def team_role_badge(role)
     return tag.span('-', class: 'text-gray-400') unless role

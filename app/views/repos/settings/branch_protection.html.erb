@@ -39,7 +39,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
                     <p class="text-sm font-semibold text-gray-900 truncate" title="<%= policy.name %>"><%= policy.name %></p>
-                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= policy.state_active? ? 'bg-success-bg text-success' : 'bg-gray-100 text-gray-600' %>">
+                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= policy.state_active? ? 'bg-success-bg text-success' : 'bg-theme-300 text-gray-600' %>">
                       <%= t("repos.settings.branch_protection.states.#{policy.state}") %>
                     </span>
                   </div>
@@ -48,7 +48,7 @@
                       <%= t('repos.settings.branch_protection.target') %>:
                       <% if policy.targets.any? %>
                         <% policy.targets.each do |target| %>
-                          <span class="inline-flex items-center gap-1 rounded bg-gray-100 px-1.5 py-0.5">
+                          <span class="inline-flex items-center gap-1 rounded bg-theme-300 px-1.5 py-0.5">
                             <span class="text-xs font-semibold uppercase tracking-wide text-gray-500"><%= t("repos.settings.branch_protection.target_types.#{target.target_type}") %></span>
                             <code class="font-medium text-gray-900"><%= target.pattern %></code>
                           </span>
@@ -98,7 +98,7 @@
               </div>
 
               <% if policy.exceptions.any? || policy.members.any? %>
-                <div class="px-5 py-3 border-t border-gray-100 bg-gray-50 text-xs text-gray-600 flex flex-wrap gap-x-5 gap-y-1">
+                <div class="px-5 py-3 border-t border-theme-400 bg-theme-200 text-xs text-gray-600 flex flex-wrap gap-x-5 gap-y-1">
                   <% if policy.exceptions.any? %>
                     <span>
                       <%= t('repos.settings.branch_protection.exceptions') %>:

@@ -1,6 +1,6 @@
 <% title t('notification_unsubscribes.title') %>
 <% event = EventBus::Registry.label(@event_key) %>
-<div class="w-full max-w-md rounded-xl border border-gray-200 bg-white p-8 text-center shadow-sm">
+<div class="w-full max-w-md rounded-xl border border-theme-400 bg-white p-8 text-center shadow-sm">
   <%= remix_icon(@unsubscribed ? :check_circle : :unsubscribe,
         extra_class: "text-4xl leading-none #{@unsubscribed ? 'text-success' : 'text-gray-400'}") %>
   <h1 class="mt-4 break-words text-lg font-semibold text-gray-900"><%= t('notification_unsubscribes.title') %></h1>

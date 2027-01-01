@@ -31,7 +31,7 @@
       </div>
       <p class="text-sm text-gray-600" data-empty-setup-target="httpsHint"><%= t('repos.empty.https_hint') %></p>
       <p class="text-sm text-gray-600" data-empty-setup-target="sshHint" hidden><%= t('repos.empty.ssh_hint') %></p>
-      <div class="flex items-center gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-2.5">
+      <div class="flex items-center gap-3 rounded-lg border border-theme-400 bg-theme-200 px-4 py-2.5">
         <code data-empty-setup-target="url"
               class="min-w-0 flex-1 break-all font-mono text-code text-gray-900"><%= https_url %></code>
         <%= render 'shared/clipboard_btn',

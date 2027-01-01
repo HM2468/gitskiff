@@ -103,7 +103,7 @@
                     or it takes effect again once the role is lowered) %>
                 <% if !member.level_owner? && @team_levels.fetch(member.user_id, 0) >= RepoMember.access_levels[member.access_level] %>
                   <span class="tooltip-wrap flex-shrink-0" data-covered-by-team-role>
-                    <span class="text-xs px-1.5 py-0.5 rounded-full font-medium bg-gray-100 text-gray-600">
+                    <span class="text-xs px-1.5 py-0.5 rounded-full font-medium bg-theme-300 text-gray-600">
                       <%= t('repos.settings.members.covered_by_team_role') %>
                     </span>
                     <span class="tooltip-tip tooltip-tip--below"><%= t('repos.settings.members.covered_by_team_role_hint') %></span>

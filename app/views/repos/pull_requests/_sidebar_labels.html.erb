@@ -3,7 +3,7 @@
     answers a Turbo Stream that replaces #pr_sidebar_labels only
     (Repos::PullRequestsController#update), so the section is one partial. Reads
     @pull_request, @can_edit and @label_options. %>
-<div id="pr_sidebar_labels" class="border-t border-gray-100 pt-4">
+<div id="pr_sidebar_labels" class="border-t border-theme-400 pt-4">
   <div class="flex items-center justify-between mb-2">
     <h3 class="text-xs font-semibold text-gray-500"><%= t('repos.pull_requests.show.sidebar.labels') %></h3>
     <% if @can_edit %>

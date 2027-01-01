@@ -31,7 +31,7 @@
       <% Cicd::Schema::TRIGGER_EVENTS.each do |event| %>
         <label class="flex items-center gap-2 text-sm text-gray-700">
           <%= check_box_tag 'binding[events][]', event, Array(binding.events).include?(event), id: "#{input_prefix}-event-#{event}",
-                class: 'rounded border-gray-300' %>
+                class: 'rounded border-theme-400' %>
           <span><%= t("cicd.event_types.#{event}") %></span>
         </label>
       <% end %>

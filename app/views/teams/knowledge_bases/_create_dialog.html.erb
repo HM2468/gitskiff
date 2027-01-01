@@ -2,8 +2,8 @@
     submitted by kb_tree_controller (kind/parent context set at open time). %>
 <dialog data-kb-tree-target="createDialog"
         data-action="click->kb-tree#dialogBackdropClose"
-        class="mx-auto mt-32 mb-auto w-full max-w-sm overflow-visible rounded-xl border border-gray-200 p-0 shadow-xl backdrop:bg-black/40">
-  <div class="flex items-center justify-between rounded-t-xl border-b border-gray-200 bg-white px-5 py-3.5">
+        class="mx-auto mt-32 mb-auto w-full max-w-sm overflow-visible rounded-xl border border-theme-400 p-0 shadow-xl backdrop:bg-black/40">
+  <div class="flex items-center justify-between rounded-t-xl border-b border-theme-400 bg-white px-5 py-3.5">
     <h2 class="section-title" data-kb-tree-target="createDialogTitle"></h2>
     <button type="button" class="btn-icon btn-icon-sm btn-icon-ghost" data-action="kb-tree#closeCreateDialog" aria-label="<%= t('common.close') %>">
       <%= remix_icon(:close, extra_class: 'text-xl leading-none') %>
@@ -31,7 +31,7 @@
     kb_tree_controller). %>
 <dialog data-kb-tree-target="confirmDialog"
         data-action="click->kb-tree#dialogBackdropClose"
-        class="m-auto w-full max-w-sm rounded-2xl border border-gray-200 p-0 text-left shadow-xl backdrop:bg-black/40">
+        class="m-auto w-full max-w-sm rounded-2xl border border-theme-400 p-0 text-left shadow-xl backdrop:bg-black/40">
   <div class="px-6 pt-6 pb-2">
     <h3 class="mb-3 section-title" data-kb-tree-target="confirmDialogTitle"><%= t('common.delete') %></h3>
     <p class="text-sm text-gray-700" data-kb-tree-target="confirmDialogMessage"></p>

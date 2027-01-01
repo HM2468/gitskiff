@@ -64,7 +64,7 @@ Turbo.config.forms.confirm = (message) => {
     dialog.className = "bg-white rounded-xl shadow-xl w-full max-w-sm mx-4 overflow-hidden"
 
     const titleHtml = title
-      ? `<div class="px-6 py-4 border-b border-gray-200">
+      ? `<div class="px-6 py-4 border-b border-theme-400">
            <h2 class="text-base font-semibold text-gray-900">${title}</h2>
          </div>`
       : ""
@@ -74,7 +74,7 @@ Turbo.config.forms.confirm = (message) => {
       <div class="px-6 py-5">
         <p class="text-sm text-gray-700">${body}</p>
       </div>
-      <div class="flex justify-end gap-2 px-6 py-4 bg-gray-50 border-t border-gray-200">
+      <div class="flex justify-end gap-2 px-6 py-4 bg-theme-200 border-t border-theme-400">
         <button id="gs-confirm-cancel" class="btn btn-secondary btn-sm px-4"></button>
         <button id="gs-confirm-ok"     class="btn btn-danger    btn-sm px-4"></button>
       </div>

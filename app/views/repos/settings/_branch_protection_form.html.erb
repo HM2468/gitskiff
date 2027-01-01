@@ -3,7 +3,7 @@
 
 <section class="glass-card rounded-lg"
          data-controller="branch-protection">
-  <div class="px-5 py-4 border-b border-gray-200">
+  <div class="px-5 py-4 border-b border-theme-400">
     <h3 class="section-title">
       <%= policy.persisted? ? t('repos.settings.branch_protection.edit_title') : t('repos.settings.branch_protection.create_title') %>
     </h3>
@@ -39,7 +39,7 @@
       </fieldset>
 
       <%# ---- Group 2: Target branches ---- %>
-      <fieldset class="space-y-4 border-t border-gray-100 pt-5">
+      <fieldset class="space-y-4 border-t border-theme-400 pt-5">
         <legend class="text-sm font-semibold text-gray-900 pb-2">
           <%= t('repos.settings.branch_protection.group_target') %>
         </legend>
@@ -106,7 +106,7 @@
       </fieldset>
 
       <%# ---- Group 3: Push & merge permissions ---- %>
-      <fieldset class="space-y-4 border-t border-gray-100 pt-5">
+      <fieldset class="space-y-4 border-t border-theme-400 pt-5">
         <legend class="text-sm font-semibold text-gray-900 pb-2">
           <%= t('repos.settings.branch_protection.group_permissions') %>
         </legend>
@@ -177,7 +177,7 @@
       </fieldset>
 
       <%# ---- Group 4: Merge gates (PR rules) ---- %>
-      <fieldset class="space-y-4 border-t border-gray-100 pt-5">
+      <fieldset class="space-y-4 border-t border-theme-400 pt-5">
         <div class="flex items-center justify-between">
           <legend class="text-sm font-semibold text-gray-900">
             <%= t('repos.settings.branch_protection.group_gates') %>
@@ -219,7 +219,7 @@
             ].each do |field, label| %>
               <label class="flex items-center gap-2 text-sm text-gray-700">
                 <%= hidden_field_tag "branch_protection_policy[#{field}]", '0' %>
-                <%= check_box_tag "branch_protection_policy[#{field}]", '1', policy.public_send(field), class: 'rounded border-gray-300' %>
+                <%= check_box_tag "branch_protection_policy[#{field}]", '1', policy.public_send(field), class: 'rounded border-theme-400' %>
                 <span><%= label %></span>
               </label>
             <% end %>
@@ -227,7 +227,7 @@
             <label class="flex items-center gap-2 text-sm text-gray-700">
               <%= hidden_field_tag 'branch_protection_policy[require_status_checks]', '0' %>
               <%= check_box_tag 'branch_protection_policy[require_status_checks]', '1', policy.require_status_checks,
-                    class: 'rounded border-gray-300',
+                    class: 'rounded border-theme-400',
                     data: { branch_protection_target: 'requireStatusChecks', action: 'change->branch-protection#refresh' } %>
               <span><%= t('repos.settings.branch_protection.require_status_checks') %></span>
             </label>
@@ -235,7 +235,7 @@
             <div data-branch-protection-target="statusChecksPanel" class="pl-6 space-y-3 hidden">
               <label class="flex items-center gap-2 text-sm text-gray-700">
                 <%= hidden_field_tag 'branch_protection_policy[strict_status_checks]', '0' %>
-                <%= check_box_tag 'branch_protection_policy[strict_status_checks]', '1', policy.strict_status_checks, class: 'rounded border-gray-300' %>
+                <%= check_box_tag 'branch_protection_policy[strict_status_checks]', '1', policy.strict_status_checks, class: 'rounded border-theme-400' %>
                 <span><%= t('repos.settings.branch_protection.strict_status_checks') %></span>
               </label>
               <%# Choices: checks the enabled CI/CD jobs declare (@branch_protection_checks);
@@ -254,7 +254,7 @@
                       <label class="flex flex-wrap items-center gap-2 text-sm text-gray-700">
                         <%= check_box_tag 'branch_protection_policy[required_checks][]', name, selected_checks.include?(name),
                               id: "branch_protection_policy_required_check_#{index}",
-                              class: 'rounded border-gray-300' %>
+                              class: 'rounded border-theme-400' %>
                         <span class="font-mono text-code break-words <%= 'text-danger' if stale %>"><%= name %></span>
                         <% if stale %>
                           <span class="text-xs text-danger"><%= t('repos.settings.branch_protection.required_check_stale') %></span>
@@ -271,7 +271,7 @@
       </fieldset>
     </div>
 
-    <div class="px-5 py-4 border-t border-gray-200 flex items-center gap-3">
+    <div class="px-5 py-4 border-t border-theme-400 flex items-center gap-3">
       <%= ui_button t('common.save'), variant: :primary, type: :submit %>
       <%= ui_button t('common.cancel'), variant: :secondary, href: repo_settings_branch_protection_path(params[:namespace], params[:repo_path]) %>
     </div>

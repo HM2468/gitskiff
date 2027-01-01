@@ -6,7 +6,7 @@
     <p class="mt-1 text-sm text-gray-500"><%= @application.name %></p>
   </div>
 
-  <div class="rounded-lg border border-gray-200 bg-white">
+  <div class="rounded-lg border border-theme-400 bg-white">
     <%= render 'form', app: @application,
           url: profile_update_oauth_application_path(namespace: current_user.username, id: @application),
           logo_required: false %>

@@ -85,7 +85,7 @@
       <% end %>
 
       <%# Pre-release checkbox %>
-      <div class="py-4 border-t border-gray-200">
+      <div class="py-4 border-t border-theme-400">
         <label class="flex items-center gap-3 cursor-pointer" for="release_release_type">
           <%= f.check_box :release_type,
                 { checked: release.is_prerelease?, class: 'flex-shrink-0' },
@@ -98,7 +98,7 @@
       </div>
 
       <%# Submit / Cancel %>
-      <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-gray-200">
+      <div class="flex flex-wrap items-center gap-3 pt-3 border-t border-theme-400">
         <%= f.submit t('common.save'), class: 'btn btn-primary cursor-pointer' %>
         <%= link_to t('common.cancel'),
               repo_releases_path(params[:namespace], params[:repo_path]),

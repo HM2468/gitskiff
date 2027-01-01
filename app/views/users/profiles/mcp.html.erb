@@ -62,7 +62,7 @@
           <span class="min-w-0 break-words text-sm font-medium text-gray-900"><%= t('profiles.mcp.clients.client_generic') %></span>
           <span class="min-w-0 break-words text-xs text-gray-500"><%= t('profiles.mcp.clients.client_generic_hint') %></span>
         </div>
-        <div class="mt-1.5 flex min-w-0 items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2">
+        <div class="mt-1.5 flex min-w-0 items-center gap-2 rounded-lg border border-theme-400 bg-theme-200 px-3 py-2">
           <span class="flex-shrink-0 text-xs text-gray-400"><%= t('profiles.mcp.server_label') %></span>
           <span class="min-w-0 flex-1 truncate font-mono text-sm text-gray-700" title="<%= mcp_url %>"><%= mcp_url %></span>
           <%= render 'shared/clipboard_btn', text: mcp_url, btn_class: 'btn-icon btn-icon-sm btn-icon-ghost' %>
@@ -111,9 +111,9 @@
           rendered like the OAuth consent list: resource + access level.
           Capped at max-w-xl like the credential blocks above so the row
           content does not stretch across the card. %>
-      <div class="mt-6 max-w-xl border-t border-gray-200 pt-5">
+      <div class="mt-6 max-w-xl border-t border-theme-400 pt-5">
         <p class="form-label"><%= t('profiles.oauth_applications.scopes') %></p>
-        <ul class="list-dividers rounded-lg border border-gray-200">
+        <ul class="list-dividers rounded-lg border border-theme-400">
           <% oauth_scope_levels(@mcp_application.scopes).each do |resource, access| %>
             <li class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
               <span class="min-w-0 flex-1 break-words text-gray-900"><%= t("profiles.access_tokens.resources.#{resource}") %></span>

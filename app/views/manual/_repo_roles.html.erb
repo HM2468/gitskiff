@@ -63,7 +63,7 @@
         <% RepoRoleMatrix.groups(@repo_kind == 'team').each do |group| %>
           <tr>
             <th scope="rowgroup" colspan="<%= colspan %>"
-                class="border-t border-gray-200 bg-slate-50/70 px-4 pb-2 pt-3 text-left text-sm font-semibold <%= group[:group] == :danger_zone ? 'text-(--color-danger)' : 'text-gray-900' %>">
+                class="border-t border-theme-400 bg-theme-200/70 px-4 pb-2 pt-3 text-left text-sm font-semibold <%= group[:group] == :danger_zone ? 'text-(--color-danger)' : 'text-gray-900' %>">
               <span class="inline-flex items-center gap-2">
                 <%= remix_icon(group[:icon], extra_class: "text-base #{group[:group] == :danger_zone ? '' : 'text-gray-500'}") %>
                 <%= t("manuals.repo_roles.matrix.groups.#{group[:group]}") %>

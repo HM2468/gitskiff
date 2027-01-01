@@ -10,7 +10,7 @@
   <%# Refresh the row in place so it shows as read without waiting for the page broadcast %>
   <%= turbo_stream.replace dom_id(@delivery), partial: 'users/inbox/delivery', locals: { delivery: @delivery } %>
 
-  <div class="flex items-start gap-3 border-b border-gray-200 px-6 py-4">
+  <div class="flex items-start gap-3 border-b border-theme-400 px-6 py-4">
     <div class="flex w-8 flex-shrink-0 justify-center pt-0.5"><%= inbox_actor_avatar(@delivery) %></div>
     <div class="min-w-0 flex-1">
       <h2 class="break-words text-sm font-semibold leading-relaxed text-gray-900"><%= inbox_title(@delivery) %></h2>
@@ -29,7 +29,7 @@
     <% end %>
   </div>
 
-  <div class="flex flex-wrap items-center justify-end gap-2 border-t border-gray-200 bg-gray-50 px-6 py-3">
+  <div class="flex flex-wrap items-center justify-end gap-2 border-t border-theme-400 bg-theme-200 px-6 py-3">
     <button type="button" class="btn btn-md btn-secondary" data-action="inbox-detail#close"><%= t('inbox.actions.close') %></button>
   </div>
 <% end %>

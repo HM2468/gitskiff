@@ -28,7 +28,7 @@ module ApplicationHelper
   end
 
   def render_loading_skeleton(lines = 3)
-    lines.times.map { '<div class="h-4 bg-gray-100 rounded animate-pulse my-2"></div>' }.join.html_safe
+    lines.times.map { '<div class="h-4 bg-theme-300 rounded animate-pulse my-2"></div>' }.join.html_safe
   end
 
   def page_title
