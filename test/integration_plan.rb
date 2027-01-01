@@ -31,6 +31,7 @@ module IntegrationPlan
           services/cicd/configuration_test.rb
           views/cicd_ui_rendering_test.rb
           controllers/cicd_controller_test.rb
+          lib/theme_tokens_test.rb
         ]
       }
     },

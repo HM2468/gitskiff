@@ -252,6 +252,7 @@ Hook business rules and lifecycle: [git_hooks.md](../git/git_hooks.md).
 | Reserved namespace / repository paths and git ref names | `Gitskiff::PathRules`, `GitObject::RefValidator` | `test/lib/gitskiff/path_rules_test.rb` | ✅ |
 | Stable `db/schema.rb` dump whatever way the database was built | `bin/rails db:schema:dump` | `test/lib/gitskiff/schema_canonicalizer_test.rb` | ✅ |
 | Upload / orphan file cleanup jobs | `Files::*Job` | `test/jobs/cleanup_jobs_test.rb` | ✅ |
+| Color themes: each declares its tone and ramp, text contrast | avatar menu → Theme (`PATCH /theme`) | `test/lib/theme_tokens_test.rb` | ✅ |
 | Test execution plan | `test/integration_plan.rb` | `test/integration_plan_test.rb` | ✅ |
 | Demo recording data: `demo:create_pull_requests` (twenty PRs from the `target-NN` / `source-NN` branches, two reviewers who may review and never the author, a second label; [lib/tasks/demo/README.md](../../lib/tasks/demo/README.md)) | `bin/rails demo:create_pull_requests` | `test/lib/seeder/demo_pull_requests_test.rb` | ✅ |
 
