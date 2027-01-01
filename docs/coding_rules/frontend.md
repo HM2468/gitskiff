@@ -80,7 +80,7 @@ Never use `window.prompt()`, `window.alert()`, or `window.confirm()` in JS. They
 
 - **Confirmations**: `shared/second_confirm` partial or `turbo_confirm` (see §F6); for JS-driven dynamic content, render a `<dialog>` partial with a message target the controller fills in.
 - **Text input / forms**: render a `<dialog>` partial (modal pattern: `data-controller="modal"` + `dialog#showModal()`, or controller-managed targets) with `.form-input` fields.
-- Dialog markup convention: `rounded-xl border border-gray-200 shadow-xl backdrop:bg-black/40`, backdrop click closes (compare `repos/tags/_new_tag_modal.html.erb`, `teams/knowledge_bases/_create_dialog.html.erb`).
+- Dialog markup convention: `rounded-xl border border-theme-400 shadow-xl backdrop:bg-black/40`, backdrop click closes (compare `repos/tags/_new_tag_modal.html.erb`, `teams/knowledge_bases/_create_dialog.html.erb`).
 
 ### F6. Second-confirm dialogs — object in bold italic
 
@@ -196,7 +196,7 @@ Use `shared/markdown_editor` for Markdown editing. Its toolbar, write area, prev
 
 #### Code blocks and diagrams
 
-Markdown fences and copyable examples share the code-block header, language label, and copy control. Use `shared/code_block` for standalone commands and examples. Pass `code:` for plain text, add `lang:` for Rouge highlighting, or pass `body:` for markup with the shared command, argument, and string classes. The optional `label:` defaults to `bash`. Code samples (code blocks, Markdown fences, the API docs' examples and responses) and JSON fields sit on the theme's form-field fill (`--input-bg`) with the Breakers-inspired light palette in every theme, their title bar in the table header's tone (`--app-header-hover-bg`). The code editor keeps the light and Mariana-inspired dark code grounds, and Mermaid uses the editor's canvas colors.
+Markdown fences and copyable examples share the code-block header, language label, and copy control. Use `shared/code_block` for standalone commands and examples. Pass `code:` for plain text, add `lang:` for Rouge highlighting, or pass `body:` for markup with the shared command, argument, and string classes. The optional `label:` defaults to `bash`. Code samples (code blocks, Markdown fences, the API docs' examples and responses) and JSON fields sit on the theme's form-field fill (`--input-bg`) with the Breakers-inspired light palette in every theme, their title bar in the table header's tone (`theme-300`). The code editor keeps the light and Mariana-inspired dark code grounds, and Mermaid uses the editor's canvas colors.
 
 Markdown Mermaid rendering uses the shared server pipeline, trusted-layout
 Stimulus integration and a locally bundled runtime. Read

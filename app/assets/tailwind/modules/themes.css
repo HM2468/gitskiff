@@ -1,27 +1,16 @@
 /*  Color themes (Users::ThemeService, <html data-theme>). The token values
-    in tokens.css are Gray White; each theme below only overrides chrome
-    tokens — icon rail, flyout menu, content canvas, the header's light
-    tint — the --btn-* button tokens, the --input-* form-control family,
-    the --tooltip-* tokens (short pill + long-text card) and the folder
-    tokens, never other content components. Contrast of every pair is
-    WCAG-checked: text >= 4.5:1, rail icons >= 3:1.
+    in tokens.css are Gray White; each theme below only overrides the color
+    ramp, chrome inks, the --btn-* button tokens, the --input-* form-control
+    family, the --tooltip-* tokens (short pill + long-text card) and the folder
+    tokens, never content components. Contrast: text >= 4.5:1, rail icons
+    >= 3:1 (test/lib/theme_tokens_test.rb).
 
-    The light themes (airy, sage, paper) retint the light surfaces; navy,
-    forest and charcoal darken the icon rail, its flyout menu and the create
-    menu that opens on the same ground (dropdown-on-rail, dropdown.css — it
-    reads the flyout menu's tokens and the dark-glass rules below). The
-    header bar stays light in every theme (docs/coding_rules/themes.md §F9): a theme gives it
-    the lightest step of its own hue, never the rail's dark color — Gray White
-    keeps the white bar of tokens.css. Its block sets the ground, the border
-    and the hover / control fills one step apart (the rail's own tone is too
-    deep for them: on sage it leaves the hover 1.03:1 off the bar), and
-    darkens the muted and link inks a step, because gray-500 (4.0:1) and the
-    primary blue (4.3:1) do not reach 4.5:1 on a tint. Nothing scoped to
-    #gs-header recolors the brand. The open repository tab reads the header's
-    selected pair (--app-header-selected-*, tokens.css) — the flyout menu's
-    selected look, so it follows the theme: a light theme keeps the flyout's
-    own wash and ink, and navy, forest and charcoal, whose flyout is dark
-    with a light ink, give the light bar a dark ink of their hue.
+    Each theme declares --theme-tone and its color ramp; tokens.css maps the
+    chrome onto the ramp (docs/coding_rules/themes.md "Color ramp"). The dark
+    themes (navy, forest, charcoal) darken the icon rail, its flyout menu and
+    the create menu that opens on the same ground (dropdown-on-rail,
+    dropdown.css) through the "Dark tone" blocks below; the header bar stays
+    light in every theme.
 
     The light themes (airy, sage, paper) also set the blob card's file
     header bar and frame (--code-border, --code-header-bg, --code-header-
@@ -482,11 +471,10 @@ html[data-theme="paper"] {
 }
 
 /*  Forest (deep green #062320, silver #B4B9B4, green #58B04B): a dark green
-    icon rail and flyout menu around the light content; the header bar takes
-    the green's lightest tint. The accent buttons take the green with the
-    deep green as their ink (white is only 3:1 off it), and where the accent
-    is ink on light ground (the tint counters) it takes the green's dark
-    step. Rail ink is the silver, the selected tile the light green
+    icon rail and flyout menu around the light content. The accent buttons
+    take the green with the deep green as their ink (white is only 3:1 off
+    it), and where the accent is ink on light ground (the tint counters) it
+    takes the green's dark step. The selected rail ink is the light green
     step (#8fe07f — the green itself is 3:1 off the deep green). */
 html[data-theme="forest"] {
   --theme-tone: dark;
@@ -521,7 +509,7 @@ html[data-theme="forest"] {
 
 /*  Charcoal (charcoal #0F0F0F, graphite #282828, acid yellow-green #E1FD09):
     the icon rail and flyout menu in charcoal, the acid for the selected
-    tile; the header bar takes a light neutral tint. The accent buttons take
+    ink. The accent buttons take
     the sidebar's tinted charcoal with white ink (the acid itself is 1.15:1
     off white); the acid is ink on light ground only as its olive step
     (#414c08 — the tint counters). */
