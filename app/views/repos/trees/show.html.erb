@@ -132,7 +132,7 @@
 
             <%# Parent directory link %>
             <% if @tree[:up_dir] %>
-              <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
+              <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-theme-200 transition-colors"
                    style="grid-template-columns: 1.5rem 1fr 2fr 9rem;">
                 <span class="text-gray-400"><%= remix_icon(:folder) %></span>
                 <%= link_to '..', repo_tree_path(params[:namespace], params[:repo_path],
@@ -144,7 +144,7 @@
 
             <%# Folders %>
             <% @tree.dig(:tree, :folders)&.each do |folder| %>
-              <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
+              <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-theme-200 transition-colors"
                    style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
                    data-path="<%= folder[:raw_path] %>">
                 <span><%= remix_icon(:folder_fill, extra_class: 'repo-folder-icon') %></span>
@@ -158,7 +158,7 @@
 
             <%# Files %>
             <% @tree.dig(:tree, :files)&.each do |file| %>
-              <div class="grid items-center px-4 py-2 border-b border-gray-200 last:border-b-0 hover:bg-[#f6f8fa] transition-colors"
+              <div class="grid items-center px-4 py-2 border-b border-gray-200 last:border-b-0 hover:bg-theme-200 transition-colors"
                    style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
                    data-path="<%= file[:raw_path] %>">
                 <span class="text-gray-400"><%= remix_icon(:file) %></span>

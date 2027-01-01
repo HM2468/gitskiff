@@ -145,7 +145,7 @@
 
 .prose.document-prose table {
   --md-table-bg: var(--app-content-bg);
-  --md-table-stripe: var(--app-nav-hover-bg);
+  --md-table-stripe: var(--theme-200);
   --md-table-border: var(--app-list-divider);
 }
 

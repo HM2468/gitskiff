@@ -35,7 +35,7 @@
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           </button>
           <% if params[:ticket_type_id].present? %>
-            <%= link_to filter_url.call(ticket_type_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_ticket_type') }, data: { testid: 'clear-ticket-type-filter' } do %>
+            <%= link_to filter_url.call(ticket_type_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-theme-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_ticket_type') }, data: { testid: 'clear-ticket-type-filter' } do %>
               <%= remix_icon(:close, extra_class: 'text-sm') %>
             <% end %>
           <% end %>
@@ -64,7 +64,7 @@
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           </button>
           <% if params[:assignee_id].present? %>
-            <%= link_to filter_url.call(assignee_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_assignee') }, data: { testid: 'clear-assignee-filter' } do %>
+            <%= link_to filter_url.call(assignee_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-theme-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_assignee') }, data: { testid: 'clear-assignee-filter' } do %>
               <%= remix_icon(:close, extra_class: 'text-sm') %>
             <% end %>
           <% end %>
@@ -88,7 +88,7 @@
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           </button>
           <% if params[:priority].present? %>
-            <%= link_to filter_url.call(priority: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_priority') }, data: { testid: 'clear-priority-filter' } do %>
+            <%= link_to filter_url.call(priority: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-theme-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_priority') }, data: { testid: 'clear-priority-filter' } do %>
               <%= remix_icon(:close, extra_class: 'text-sm') %>
             <% end %>
           <% end %>
@@ -114,7 +114,7 @@
             <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret flex-shrink-0') %>
           </button>
           <% if params[:state_id].present? %>
-            <%= link_to filter_url.call(state_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_state') }, data: { testid: 'clear-state-filter' } do %>
+            <%= link_to filter_url.call(state_id: nil), class: 'absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-theme-200 hover:text-gray-700', aria: { label: t('teams.dashboard.tickets.clear_state') }, data: { testid: 'clear-state-filter' } do %>
               <%= remix_icon(:close, extra_class: 'text-sm') %>
             <% end %>
           <% end %>

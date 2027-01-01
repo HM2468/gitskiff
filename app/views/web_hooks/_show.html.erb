@@ -23,7 +23,7 @@
        data-ticket-edit-save-failed-message-value="<%= t('common.errors.save_changes_failed') %>"
        data-ticket-edit-param-value="web_hook" data-ticket-edit-method-value="patch">
     <div data-ticket-edit-target="titleView" data-action="click->ticket-edit#editTitle"
-         class="cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-gray-100">
+         class="cursor-text rounded-md border border-transparent px-3 py-1 hover:bg-theme-200">
       <h1 class="page-title break-words <%= 'text-gray-400' if hook.title.blank? %>"><%= hook.display_title %></h1>
     </div>
     <div data-ticket-edit-target="titleEdit" class="hidden">

@@ -15,7 +15,7 @@
         </thead>
         <tbody class="list-dividers">
           <% @teams.each do |team| %>
-            <tr class="relative hover:bg-(--app-header-hover-bg)">
+            <tr class="relative hover:bg-theme-300">
               <td class="px-5 py-3">
                 <%= link_to team_settings_path(team.complete_path.presence || team.path),
                       class: 'inline-flex items-center gap-2.5 font-semibold hover:underline after:absolute after:inset-0' do %>

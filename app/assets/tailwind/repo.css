@@ -164,7 +164,7 @@
   color: var(--app-header-fg);
 }
 .repo-settings-nav-item:not(.selected-tab):hover {
-  background-color: var(--app-nav-hover-bg);
+  background-color: var(--theme-200);
   color: var(--app-nav-hover-fg);
 }
 .repo-settings-nav-item.selected-tab,

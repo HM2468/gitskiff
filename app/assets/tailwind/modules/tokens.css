@@ -70,7 +70,6 @@
      (docs/coding_rules/themes.md "Color ramp"); the ink is the header tab's */
   --app-tab-selected-bg: var(--theme-300);
   --app-tab-selected-fg: var(--app-header-selected-fg);
-  --app-nav-hover-bg: var(--theme-200);
   --app-nav-hover-fg: #1f2937;
   /* Side chrome: the icon rail, the flyout menu and the create menu that opens
      on its ground (.dropdown-on-rail). Glass tells the states apart, never a

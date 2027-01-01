@@ -303,7 +303,7 @@ export default class extends Controller {
 
     ;(data.tree?.folders || []).forEach((folder) => {
       rows.push(`
-        <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-[#f6f8fa] transition-colors"
+        <div class="grid items-center px-4 py-2 border-b border-gray-200 hover:bg-theme-200 transition-colors"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
              data-path="${this._esc(folder.name)}">
           <span><i class="ri-folder-fill repo-folder-icon"></i></span>
@@ -317,7 +317,7 @@ export default class extends Controller {
 
     ;(data.tree?.files || []).forEach((file) => {
       rows.push(`
-        <div class="grid items-center px-4 py-2 border-b border-gray-200 last:border-b-0 hover:bg-[#f6f8fa] transition-colors"
+        <div class="grid items-center px-4 py-2 border-b border-gray-200 last:border-b-0 hover:bg-theme-200 transition-colors"
              style="grid-template-columns: 1.5rem 1fr 2fr 9rem;"
              data-path="${this._esc(file.raw_path)}">
           <span class="text-gray-400"><i class="ri-file-text-line"></i></span>

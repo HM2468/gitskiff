@@ -15,7 +15,7 @@
     <% current_user.admin_panels.each do |key| %>
       <% panel = panels.fetch(key) %>
       <%= link_to panel[:path],
-            class: 'glass-card group flex items-start gap-4 rounded-xl p-5 hover:bg-(--app-header-hover-bg) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--app-tab-selected-fg)' do %>
+            class: 'glass-card group flex items-start gap-4 rounded-xl p-5 hover:bg-theme-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--app-tab-selected-fg)' do %>
         <div class="mt-0.5 text-xl text-(--app-tab-selected-fg)"><%= remix_icon(panel[:icon]) %></div>
         <div class="min-w-0 flex-1">
           <div class="font-medium text-gray-900 group-hover:text-(--color-primary) break-words"><%= panel[:title] %></div>

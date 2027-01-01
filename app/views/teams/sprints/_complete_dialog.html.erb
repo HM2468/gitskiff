@@ -19,13 +19,13 @@
         <fieldset class="mt-3 space-y-2">
           <% if planned_sprints.any? %>
             <% planned_sprints.each_with_index do |target, index| %>
-              <label class="flex cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+              <label class="flex cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-theme-200">
                 <input type="radio" name="rollover_sprint_id" value="<%= target.id %>" <%= 'checked' if index.zero? %>>
                 <span><%= t('sprints.complete_dialog.move_to_sprint_html', title: target.title) %></span>
               </label>
             <% end %>
           <% end %>
-          <label class="flex cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-gray-50">
+          <label class="flex cursor-pointer items-center gap-2 rounded-md border border-gray-200 px-3 py-2 text-sm text-gray-700 hover:bg-theme-200">
             <input type="radio" name="rollover_sprint_id" value="" <%= 'checked' if planned_sprints.empty? %>>
             <span><%= t('sprints.complete_dialog.move_to_backlog') %></span>
           </label>

@@ -20,7 +20,7 @@
     @apply relative flex min-h-11 items-center gap-3 px-3.5 py-2.5 rounded-md font-sans text-sm font-medium leading-5 tracking-tight text-gray-600 transition-colors duration-150;
   }
   .flyout-menu-tab:not(.selected-tab):hover {
-    background-color: var(--app-nav-hover-bg);
+    background-color: var(--theme-200);
     color: var(--app-nav-hover-fg);
   }
 

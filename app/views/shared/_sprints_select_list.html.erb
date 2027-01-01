@@ -32,7 +32,7 @@
 <% menu_class      = local_assigns.fetch(:menu_class, 'left-0 w-full') %>
 <% trigger_class   = ['form-input', ('form-input-borderless' if local_assigns[:borderless]),
                       'flex w-full items-center justify-between gap-2',
-                      ('hover:bg-gray-50' unless local_assigns[:borderless]),
+                      ('hover:bg-theme-200' unless local_assigns[:borderless]),
                       local_assigns[:trigger_extra_class]].compact.join(' ') %>
 
 <% trigger_markup = capture do %>

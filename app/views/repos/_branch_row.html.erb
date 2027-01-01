@@ -6,7 +6,7 @@
    search_term = @search.to_s
    search_term = search_term.start_with?('^') ? search_term.delete_prefix('^') : search_term.delete_suffix('$')
    branch_label = search_term.present? ? Search::Highlight.mark_literal(branch.name, search_term) : branch.name %>
-<tr class="hover:bg-gray-50">
+<tr class="hover:bg-theme-300">
 
   <%# Branch name + copy SHA %>
   <td class="px-4 py-3">

@@ -220,7 +220,7 @@ export default class extends Controller {
     return `
       <div class="relative" data-controller="dropdown">
         <button type="button"
-                class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-gray-50"
+                class="flex h-10 w-full items-center justify-between gap-2 rounded-md border border-gray-300 bg-white px-3 text-sm text-gray-800 hover:bg-theme-200"
                 data-action="dropdown#toggle">
           <span data-field-label="${fieldId}">${multi ? "" : this.t("unselected")}</span>
           <i class="ri-arrow-down-s-fill text-gray-400 text-xs"></i>
