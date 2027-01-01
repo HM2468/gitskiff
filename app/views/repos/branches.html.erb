@@ -26,14 +26,15 @@
   <%= render 'shared/code_page_tabs' %>
 <% end %>
 
-  <%# Tab bar %>
+  <%# Branch filter tabs, in the look of the header's repository tabs %>
   <div class="flex items-center mb-4 gap-1 flex-wrap">
     <% [['overview', nil], ['yours', @counts[:yours]], ['active', @counts[:active]], ['stale', @counts[:stale]], ['all', @counts[:all]]].each do |tab_key, count| %>
       <%= link_to repo_branches_path(params[:namespace], params[:repo_path], tab: tab_key, q: @search),
-            class: "btn btn-sm #{@tab == tab_key ? 'btn-black' : 'btn-outline'}" do %>
+            class: @tab == tab_key ? ReposHelper::REPO_NAV_ACTIVE : ReposHelper::REPO_NAV_INACTIVE,
+            aria: { current: ('page' if @tab == tab_key) } do %>
         <%= t("repos.branches.tabs.#{tab_key}") %>
         <% if count %>
-          <span class="text-xs <%= @tab == tab_key ? 'text-gray-300' : 'text-gray-400' %>"><%= count %></span>
+          <span class="repo-nav-tab-count"><%= count %></span>
         <% end %>
       <% end %>
     <% end %>
