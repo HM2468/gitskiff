@@ -103,7 +103,7 @@
   }
 
   /*  Frosted-glass card (.glass-card: a static card, the states on the
-      ticket states page and the icon rail's tiles; .sprint-card: a ticket
+      ticket states page and the icon rail's tiles; .glass-card-hover: a ticket
       card that lifts on hover — the sprint board ticket, team_home/
       _sprint_ticket, and a row of the planning page, team_sprints/
       _planning_row) — translucent white that blurs and saturates what is
@@ -114,25 +114,26 @@
       variables set on the card (the dark rails, themes.css); the hover lift
       is drawn for light surfaces only. The padding stays in the markup
       (px-3.5 keeps the text flush with the band); the meta text (gray-600)
-      keeps >= 4.5:1 on the glass in every theme. .btn-glass and
+      keeps >= 4.5:1 on the glass in every theme. .glass-btn and
       .btn-secondary (buttons.css) are a .btn on this surface: the colors
       come from the variant, never from utilities on a .btn */
   .glass-card,
-  .btn-glass,
+  .glass-btn,
   .btn-secondary,
   :where(.ticket-details) .form-input:where(:not(.dropdown-menu *)),
   :where(.auth-card) .form-input,
-  .sprint-card {
+  .glass-card-hover {
     --glass-bg: rgb(255 255 255 / 0.55);
-    --glass-top-edge: rgb(255 255 255 / 0.9);
-    --glass-frame: rgb(15 23 42 / 0.06);
+    --glass-edge: rgb(255 255 255 / 0.9);
+    --glass-border: rgb(15 23 42 / 0.06);
+    --glass-blur: blur(14px) saturate(180%);
     @apply rounded-md;
     background-color: var(--glass-bg);
-    -webkit-backdrop-filter: blur(14px) saturate(180%);
-    backdrop-filter: blur(14px) saturate(180%);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     box-shadow:
-      inset 0 1px 0 var(--glass-top-edge),
-      0 0 0 1px var(--glass-frame),
+      inset 0 1px 0 var(--glass-edge),
+      0 0 0 1px var(--glass-border),
       0 1px 2px rgb(15 23 42 / 0.04),
       0 8px 20px -8px rgb(15 23 42 / 0.14);
     transition-property: color, background-color, box-shadow;
@@ -140,21 +141,21 @@
   }
   /*  A glass control deepens under the pointer, where the lit top edge
       reads as a gap between the frame and the highlight: hover drops it
-      (.btn-glass does the same in buttons.css). Links and buttons on glass
+      (.glass-btn does the same in buttons.css). Links and buttons on glass
       cover the repository tabs, the ref control, the rail items and the
       admin panel's cards; the last rule is the ticket table's cells, whose
       glass follows the hovered button around it */
   :where(a, button, .form-input, .search-box).glass-card:hover,
   :where(.ticket-details, .auth-card) .form-input:hover,
   .group:hover > .glass-card {
-    --glass-top-edge: transparent;
+    --glass-edge: transparent;
   }
-  /*  A sprint-card is a link or a list row: hover brightens it a step.
+  /*  A glass-card-hover is a link or a list row: hover brightens it a step.
       backdrop-filter makes every card a stacking context, which would keep
       a long-title tooltip (tooltips.css) under the cards after it, so a
       hovered card raises itself above them for as long as its tooltip can
       be open */
-  .sprint-card:hover {
+  .glass-card-hover:hover {
     position: relative;
     z-index: 30;
     background-color: rgb(255 255 255 / 0.8);

@@ -12,11 +12,11 @@
     The row is a named hover group (`group/row`) rather than a plain `group`:
     hovering the row shows the remove button without opening a tooltip card
     from outside its own text (`.group:hover .tooltip-card`).
-    The row is a frosted-glass card (sprint-card, shared.css) on the tinted
+    The row is a frosted-glass card (glass-card-hover, shared.css) on the tinted
     surface of its pane; the list's 2px gutter plus px-3.5 keeps the text
     16px from the pane edge, and the hover lift also raises the card above
     the rows after it while its tooltip can be open. %>
-<div class="planning-row group/row sprint-card px-3.5 py-2 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
+<div class="planning-row group/row glass-card-hover px-3.5 py-2 <%= 'cursor-grab' if can_move %> <%= 'hidden' if local_assigns[:hidden] %>"
      data-ticket-id="<%= ticket.id %>">
   <%# draggable=false stops the browser's native link-drag from hijacking
       the sortablejs row drag when the user grabs the title text. The card is

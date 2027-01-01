@@ -449,8 +449,8 @@ html[data-theme="navy"] #gs-namespace-sidebar .glass-card,
 html[data-theme="navy"] #gs-flyout-menu,
 html[data-theme="navy"] .dropdown-on-rail {
   --glass-bg: rgb(255 255 255 / 0.08);
-  --glass-top-edge: rgb(255 255 255 / 0.14);
-  --glass-frame: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass-border: rgb(255 255 255 / 0.08);
 }
 
 html[data-theme="airy"] {
@@ -791,6 +791,6 @@ html[data-theme="charcoal"] #gs-namespace-sidebar .glass-card,
 html:is([data-theme="forest"], [data-theme="charcoal"]) #gs-flyout-menu,
 html:is([data-theme="forest"], [data-theme="charcoal"]) .dropdown-on-rail {
   --glass-bg: rgb(255 255 255 / 0.08);
-  --glass-top-edge: rgb(255 255 255 / 0.14);
-  --glass-frame: rgb(255 255 255 / 0.08);
+  --glass-edge: rgb(255 255 255 / 0.14);
+  --glass-border: rgb(255 255 255 / 0.08);
 }

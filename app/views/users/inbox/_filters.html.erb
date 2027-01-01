@@ -18,7 +18,7 @@ end %>
 <nav class="flex min-w-0 flex-1 flex-wrap items-center gap-2" aria-label="<%= t('inbox.title') %>">
   <% (filter_items + repo_items).each do |item| %>
     <% selected = item[:sub] == active_filter %>
-    <%= link_to item[:path], class: "btn btn-sm btn-glass min-w-0 max-w-full #{'btn-glass-selected' if selected}", aria: { current: ('page' if selected) } do %>
+    <%= link_to item[:path], class: "btn btn-sm glass-btn min-w-0 max-w-full #{'glass-btn-selected' if selected}", aria: { current: ('page' if selected) } do %>
       <%= remix_icon(item[:icon], aria: { hidden: true }) %>
       <%# Only a repository name can be clipped; a fixed wording needs no title tooltip %>
       <%= tag.span item[:label], **(item[:user_data] ? { class: 'truncate', title: item[:label] } : {}) %>

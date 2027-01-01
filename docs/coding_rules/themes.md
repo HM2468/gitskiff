@@ -118,7 +118,7 @@ Yellow is amber (no `yellow-*`) and red is `--color-danger`, form errors include
 | `glass-input` | search box, dropdown trigger |
 | `glass-btn` (`-selected`, `-danger`, `-accent`) | button or filter chip |
 
-Variables: `--glass-bg`, `--glass-edge`, `--glass-border`, `--glass-blur`. Only `glass-card` exists under its name today; until the phase 2 rename use `.sprint-card`, `.btn-glass*`, `--glass-top-edge` and `--glass-frame`. `btn-secondary` keeps its name.
+Variables: `--glass-bg`, `--glass-edge`, `--glass-border`, `--glass-blur`. `btn-secondary` keeps its name.
 
 **Floating surfaces** — `--tooltip-tip-*` (short hint), `--tooltip-card-*` (long text), dialog scrim `backdrop:bg-black/40`.
 

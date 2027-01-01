@@ -108,39 +108,39 @@
     background-color: var(--btn-danger-hover-bg);
     color: var(--color-danger-hover);
   }
-  /*  btn-glass: a filter chip on a glass ground (the inbox filter row, the
+  /*  glass-btn: a filter chip on a glass ground (the inbox filter row, the
       segmented filter row, the merge box's secondary actions). The
       frosted-glass surface comes from the .glass-card recipe (shared.css
-      lists .btn-glass beside it); the colors — the header bar's control
+      lists .glass-btn beside it); the colors — the header bar's control
       ink and hover wash, its selected tile for the active chip — are the
-      --btn-glass-* tokens, aliases of the header's, so the chips follow
-      every theme like the bar. Modifiers: btn-glass-selected (the active
-      chip), btn-glass-danger (destructive: danger ink, danger hover wash),
-      btn-glass-accent (the selected ink on the idle glass).
+      --glass-btn-* tokens, aliases of the header's, so the chips follow
+      every theme like the bar. Modifiers: glass-btn-selected (the active
+      chip), glass-btn-danger (destructive: danger ink, danger hover wash),
+      glass-btn-accent (the selected ink on the idle glass).
       btn-secondary is the same button without the modifiers. */
-  .btn-glass,
+  .glass-btn,
   .btn-secondary {
-    color: var(--btn-glass-fg);
+    color: var(--glass-btn-fg);
   }
   /*  Hover drops the glass's lit top edge: on the darker wash the white
       line reads as a gap above the highlight */
-  :is(.btn-glass, .btn-secondary):hover:not(:disabled) {
-    --glass-top-edge: transparent;
-    background-color: var(--btn-glass-hover-bg);
+  :is(.glass-btn, .btn-secondary):hover:not(:disabled) {
+    --glass-edge: transparent;
+    background-color: var(--glass-btn-hover-bg);
   }
-  .btn-glass-accent {
-    color: var(--btn-glass-selected-fg);
+  .glass-btn-accent {
+    color: var(--glass-btn-selected-fg);
   }
-  .btn-glass-danger {
+  .glass-btn-danger {
     color: var(--color-danger);
   }
-  .btn-glass-danger:hover:not(:disabled) {
+  .glass-btn-danger:hover:not(:disabled) {
     background-color: var(--btn-danger-hover-bg);
   }
-  .btn-glass-selected,
-  .btn-glass-selected:hover:not(:disabled) {
-    background-color: var(--btn-glass-selected-bg);
-    color: var(--btn-glass-selected-fg);
+  .glass-btn-selected,
+  .glass-btn-selected:hover:not(:disabled) {
+    background-color: var(--glass-btn-selected-bg);
+    color: var(--glass-btn-selected-fg);
   }
 
   /*  Split button: the arrow segment after a .btn whose right corners are

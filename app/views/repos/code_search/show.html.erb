@@ -32,7 +32,7 @@
           tags_url: repo_refs_path(params[:namespace], params[:repo_path], type: 'tags'),
           current_ref: @ref, default_branch: @repo.default_branch,
           url_template: "#{search_path}#{search_path.include?('?') ? '&' : '?'}ref={ref}",
-          trigger_class: 'btn btn-md btn-glass' %>
+          trigger_class: 'btn btn-md glass-btn' %>
     <%= render 'shared/search_form', url: repo_code_search_path(params[:namespace], params[:repo_path]),
           hidden: { ref: @ref }, value: @query, manual: true, controls: case_switch,
           class: 'flex min-w-64 flex-1 flex-wrap items-center gap-3', box_class: 'min-w-64 max-w-2xl flex-1',

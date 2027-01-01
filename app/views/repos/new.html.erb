@@ -49,7 +49,7 @@
               <% trigger = capture do %>
                 <button type="button"
                         data-action="click->dropdown#toggle"
-                        class="btn btn-md btn-glass justify-start gap-2 w-full">
+                        class="btn btn-md glass-btn justify-start gap-2 w-full">
                   <span data-new-repo-target="namespaceAvatar">
                     <%= render 'shared/avatar', subject: (@selected_namespace&.team? ? @selected_namespace.team : current_user), size: :sm, extra_class: 'w-5 h-5' %>
                   </span>
@@ -125,7 +125,7 @@
           <% trigger = capture do %>
             <button type="button"
                     data-action="click->dropdown#toggle"
-                    class="btn btn-md btn-glass gap-2"
+                    class="btn btn-md glass-btn gap-2"
                     data-new-repo-target="visibilityBtn">
               <%= remix_icon(:repo) %>
               <span data-new-repo-target="visibilityLabel">
@@ -184,7 +184,7 @@
           <% trigger = capture do %>
             <button type="button"
                     data-action="click->dropdown#toggle"
-                    class="btn btn-md btn-glass justify-start gap-2 min-w-36"
+                    class="btn btn-md glass-btn justify-start gap-2 min-w-36"
                     data-new-repo-target="gitignoreBtn">
               <span data-new-repo-target="gitignoreLabel"><%= t('repos.new.gitignore_none') %></span>
               <%= remix_icon(:chevron_down, extra_class: 'dropdown-caret ml-auto') %>

@@ -10,14 +10,14 @@
       <div class="flex flex-wrap items-center gap-2">
         <% toggle_params = inbox_list_params.except(:page, :unread).merge(@inbox.unread? ? {} : { unread: 1 }) %>
         <%= link_to user_inbox_path(current_user.username, **toggle_params),
-              class: "btn btn-sm btn-glass #{'btn-glass-selected' if @inbox.unread?}" do %>
+              class: "btn btn-sm glass-btn #{'glass-btn-selected' if @inbox.unread?}" do %>
           <%= remix_icon(:inbox_unread) %>
           <span><%= t('inbox.unread_only') %></span>
         <% end %>
         <% if @filter_counts['all'].positive? %>
           <%= button_to user_inbox_mark_read_path(current_user.username),
                 method: :patch, params: inbox_list_params.except(:page), form_class: 'contents',
-                class: 'btn btn-sm btn-glass' do %>
+                class: 'btn btn-sm glass-btn' do %>
             <%= remix_icon(:mark_read) %>
             <span><%= t('inbox.actions.mark_all_read') %></span>
           <% end %>
