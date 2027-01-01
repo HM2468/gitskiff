@@ -7,7 +7,7 @@
 <%# A quiet caption over the list. Its text starts at the rows' icons:
     the list's border plus the rows' padding. %>
 <h4 class="mb-2 pl-[15px] text-left text-xs text-gray-500"><%= t('repos.compare.recent_refs', base: base) %></h4>
-<ul class="list-surface list-dividers overflow-hidden rounded-lg border border-(--app-panel-border) text-left">
+<ul class="bg-theme-200 list-dividers overflow-hidden rounded-lg border border-(--app-panel-border) text-left">
   <% suggestions.each do |pick| %>
     <li>
       <%= link_to repo_compare_path(owner, repo_path, "#{base}...#{pick[:name]}"),

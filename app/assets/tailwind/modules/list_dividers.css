@@ -1,15 +1,3 @@
-@utility list-header {
-  background-color: var(--app-header-hover-bg);
-}
-
-@utility list-surface {
-  background-color: var(--app-list-bg, var(--app-header-bg));
-}
-
-html[data-theme="gray_white"] {
-  --app-list-bg: var(--color-slate-100);
-}
-
 @utility list-divider {
   border-block: 1px solid var(--app-list-divider);
 }

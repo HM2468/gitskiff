@@ -19,7 +19,7 @@
   <% can_resolve = item[:can_resolve] %>
   <% notes = Array(item[:comment]) %>
   <% root_note_id = notes.first&.dig(:id) || item[:diff_position_id] %>
-  <div class="border border-(--app-panel-border) rounded-lg overflow-hidden list-surface"
+  <div class="border border-(--app-panel-border) rounded-lg overflow-hidden bg-theme-200"
        data-pr-note-thread
        data-controller="pr-resolve-thread"
        data-pr-resolve-thread-failed-message-value="<%= t('common.errors.action_failed') %>"
@@ -28,7 +28,7 @@
        data-pr-resolve-thread-unresolve-url-value="<%= repo_unresolve_diff_position_path(ns, rp, id: item[:diff_position_id]) %>"
        data-pr-resolve-thread-resolved-by-template-value="<%= t('repos.pull_requests.show.resolved_by', name: '%{name}') %>">
     <%# File path header — collapses the whole thread body (code + notes + reply) %>
-    <div class="flex items-center gap-2 px-4 py-2 list-header border-b border-(--app-list-divider) text-xs text-gray-500">
+    <div class="flex items-center gap-2 px-4 py-2 bg-theme-300 border-b border-(--app-list-divider) text-xs text-gray-600">
       <button type="button" data-action="click->pr-resolve-thread#toggleCollapse" class="flex-shrink-0">
         <span data-pr-resolve-thread-target="collapseIcon" class="inline-block transition-transform"><%= remix_icon(:chevron_down, extra_class: 'text-sm') %></span>
       </button>

@@ -11,8 +11,8 @@
   <% if @sprint.nil? %>
     <%= render 'teams/home/sprint_tickets_empty', team_path:, planned_sprints: @planned_sprints, can_update: @can_update %>
   <% else %>
-    <section class="flex min-w-0 flex-1 flex-col rounded-lg border border-(--app-panel-border) list-surface">
-      <div class="list-header flex flex-wrap items-center gap-x-4 gap-y-2 rounded-t-lg border-b border-(--app-panel-border) px-5 py-3">
+    <section class="flex min-w-0 flex-1 flex-col rounded-lg border border-(--app-panel-border) bg-theme-200">
+      <div class="bg-theme-300 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-t-lg border-b border-(--app-panel-border) px-5 py-3">
         <%= render 'shared/filter_chips', label: t('teams.dashboard.sprint_tickets.filter_label'),
               chips: Sprints::BoardService::FILTERS.map { |filter|
                 { label: t("teams.dashboard.sprint_tickets.filters.#{filter}"), count: @filter_counts[filter],

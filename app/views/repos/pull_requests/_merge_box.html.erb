@@ -50,7 +50,7 @@
     </div>
 
   <% elsif pull_request.draft? %>
-    <div class="flex items-center gap-3 px-4 py-3 list-header rounded-lg">
+    <div class="flex items-center gap-3 px-4 py-3 bg-theme-300 rounded-lg">
       <%= remix_icon(:pr_draft, extra_class: 'text-gray-400 text-xl flex-shrink-0') %>
       <p class="text-sm text-gray-600 flex-1"><%= t('repos.pull_requests.show.merge.draft_notice') %></p>
       <% if @can_update %>
@@ -72,7 +72,7 @@
     <% conflicted = pull_request.cannot_be_merged? %>
     <%# Merge-status banner is only for users who may edit the PR (repo admin+ or author) %>
     <% if @can_update %>
-    <div class="flex items-center gap-3 px-4 py-3 rounded-t-lg <%= mergeable ? 'bg-green-50' : (conflicted ? 'bg-orange-50' : 'list-header') %>">
+    <div class="flex items-center gap-3 px-4 py-3 rounded-t-lg <%= mergeable ? 'bg-green-50' : (conflicted ? 'bg-orange-50' : 'bg-theme-300') %>">
       <% if mergeable %>
         <%= remix_icon(:check, extra_class: 'text-green-600 text-xl flex-shrink-0') %>
         <p class="text-sm font-medium text-gray-900 flex-1"><%= t('repos.pull_requests.show.merge.no_conflicts') %></p>
@@ -110,7 +110,7 @@
     <% end %>
 
     <% if @can_merge || @can_update %>
-      <div class="flex items-center gap-2 px-4 py-3 list-surface <%= @can_update ? 'border-t border-(--app-list-divider) rounded-b-lg' : 'rounded-lg' %>">
+      <div class="flex items-center gap-2 px-4 py-3 bg-theme-200 <%= @can_update ? 'border-t border-(--app-list-divider) rounded-b-lg' : 'rounded-lg' %>">
         <% if @can_merge %>
           <% merge_options = [[t('repos.pull_requests.show.merge.submit_merge'), 'merge']] %>
           <% merge_options << [t('repos.pull_requests.show.merge.submit_squash'), 'squash'] if @repo.squash_enabled? %>

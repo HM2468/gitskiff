@@ -4,8 +4,8 @@
     refresh only this pane. Locals: tickets, filter_options, team_path, can_move %>
 <% filter_params = request.query_parameters.slice('q', 'state_id', 'assignee_id') %>
 
-<div class="flex min-w-0 flex-1 flex-col rounded-lg border border-(--app-panel-border) list-surface">
-  <div class="list-header flex flex-wrap items-center gap-2 rounded-t-lg border-b border-(--app-panel-border) px-5 py-3">
+<div class="flex min-w-0 flex-1 flex-col rounded-lg border border-(--app-panel-border) bg-theme-200">
+  <div class="bg-theme-300 flex flex-wrap items-center gap-2 rounded-t-lg border-b border-(--app-panel-border) px-5 py-3">
     <%= render 'shared/search_form', url: team_sprints_planning_path(team_path), hidden: filter_params.except('q'),
           value: params[:q], placeholder: t('teams.dashboard.tickets.search_placeholder'), class: 'min-w-40 flex-1' %>
 

@@ -3,7 +3,7 @@
     column and the frosted-glass card. */
 @layer components {
   .gs-list-panel {
-    @apply list-surface overflow-hidden rounded-lg border border-(--app-panel-border);
+    @apply bg-theme-200 overflow-hidden rounded-lg border border-(--app-panel-border);
   }
 
   /*  Ticket phase (TicketPhasesHelper): the phase is a category, shown as
@@ -262,7 +262,7 @@
   .pagination-controls {
     @apply flex max-w-full flex-wrap items-center justify-center gap-1 rounded-xl border p-1;
     border-color: var(--app-panel-border);
-    background-color: var(--app-list-bg, var(--app-header-bg));
+    background-color: var(--theme-200);
   }
   .pagination-gap {
     @apply px-0.5 text-sm;

@@ -118,7 +118,7 @@
         <%# Description %>
         <div class="flex items-start gap-3">
           <%= render 'shared/avatar', subject: @pull_request.author, size: :sm, link: false %>
-          <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden list-surface">
+          <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden bg-theme-200">
             <% if @can_edit %>
               <div data-ticket-edit-target="descriptionView">
                 <%= render 'shared/markdown_edit_bar', data: { action: 'click->ticket-edit#editDescription' } %>
@@ -214,7 +214,7 @@
     <%# Paged like the first page the controller rendered (PAGE_SIZE_ML), so
         "Load more" continues exactly where the list ends %>
     <% commits_url = repo_compare_commits_path(ns, rp, from: @pull_request.target_branch, to: @pull_request.source_branch, per_page: ApplicationController::PAGE_SIZE_ML) %>
-    <div class="border border-(--app-panel-border) rounded-lg overflow-hidden list-surface"
+    <div class="border border-(--app-panel-border) rounded-lg overflow-hidden bg-theme-200"
          data-controller="compare-loader"
          data-compare-loader-url-value="<%= commits_url %>"
          data-compare-loader-has-more-value="<%= @more_commits %>"

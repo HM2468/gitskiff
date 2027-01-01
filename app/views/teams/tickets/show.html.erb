@@ -32,7 +32,7 @@
       </div>
 
       <% if @can_edit %>
-        <div class="ticket-description-card grow shrink-0 border border-b-0 border-(--app-panel-border) rounded-t-lg list-surface">
+        <div class="ticket-description-card grow shrink-0 border border-b-0 border-(--app-panel-border) rounded-t-lg bg-theme-200">
           <div data-ticket-edit-target="descriptionView">
             <%= render 'shared/markdown_edit_bar', data: { action: 'click->ticket-edit#editDescription' } %>
             <div class="min-h-[2rem] p-5">
@@ -55,7 +55,7 @@
           </div>
         </div>
       <% else %>
-        <div class="grow shrink-0 border border-b-0 border-(--app-panel-border) rounded-t-lg list-surface p-5">
+        <div class="grow shrink-0 border border-b-0 border-(--app-panel-border) rounded-t-lg bg-theme-200 p-5">
           <% if @ticket.description.present? %>
             <%= render 'shared/document_prose', html: markup_s(@ticket.description, pipeline: :markdown).html_safe,
                   search_mark: nil %>
@@ -72,7 +72,7 @@
 
     <%# ===== RIGHT: state switcher + custom fields ===== %>
     <aside class="w-full lg:w-80 lg:flex-shrink-0 lg:self-start lg:sticky lg:top-0 space-y-6">
-      <div class="ticket-details list-header rounded-lg border border-(--app-list-divider) p-5">
+      <div class="ticket-details bg-theme-300 rounded-lg border border-(--app-list-divider) p-5">
         <nav class="flex items-center gap-1.5 text-sm text-gray-500 flex-wrap mb-4">
           <% fs = @ticket.ticket_type %>
           <%= link_to ticket_route(:list), class: 'inline-flex items-center gap-1.5 hover:text-(--color-primary)' do %>

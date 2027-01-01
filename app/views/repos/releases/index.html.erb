@@ -65,10 +65,10 @@
           </div>
 
           <%# Right content column %>
-          <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg list-surface overflow-hidden">
+          <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg bg-theme-200 overflow-hidden">
 
             <%# Header %>
-            <div class="flex items-center justify-between px-5 py-3 list-header border-b border-(--app-panel-border)">
+            <div class="flex items-center justify-between px-5 py-3 bg-theme-300 border-b border-(--app-panel-border)">
               <%= link_to release.title,
                     repo_release_path(params[:namespace], params[:repo_path], release.id),
                     class: 'font-semibold text-gray-900 hover:text-(--color-primary) hover:underline text-base truncate' %>

@@ -8,7 +8,7 @@
     <h1 class="page-title min-w-0 flex-1 break-words font-mono"><%= @run.name %></h1>
     <%= cicd_external_link(t('cicd.view_in_ci'), @run.details_url, extra_class: 'text-sm') %>
   </div>
-  <div class="rounded-lg border border-(--app-panel-border) list-surface p-4 space-y-2 mb-6 text-sm">
+  <div class="rounded-lg border border-(--app-panel-border) bg-theme-200 p-4 space-y-2 mb-6 text-sm">
     <p><%= cicd_run_state(@run) %> · <%= t('cicd.attempt', count: @run.attempt) %>
       <% if (reason = cicd_reason(@run)) %> · <%= reason %><% end %>
       <% if (duration = cicd_duration(@run)) %> · <%= duration %><% end %></p>
@@ -23,7 +23,7 @@
   <% if @checks.empty? %>
     <p class="text-sm text-gray-500"><%= t('cicd.no_checks_in_run') %></p>
   <% else %>
-    <ul class="rounded-lg border border-(--app-panel-border) list-surface list-dividers">
+    <ul class="rounded-lg border border-(--app-panel-border) bg-theme-200 list-dividers">
       <% @checks.each do |check| %>
         <li class="px-4 py-3">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">

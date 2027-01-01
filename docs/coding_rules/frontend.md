@@ -117,7 +117,7 @@ Use `app/assets/tailwind/modules/list_dividers.css` for standard list and table 
 
 - Use `list-dividers` on the list container or `tbody` for separators between direct child rows.
 - Use `list-divider` on a row or header that needs a bottom line. For third-party markup such as Swagger UI, apply it with `@apply list-divider` in the feature stylesheet. API docs use it on every operation, including the last one in each group.
-- `list-header` (a table header's band, `--app-header-hover-bg`) and `list-surface` (the list's ground) live in the same module.
+- A list's ground is `bg-theme-200` and a table header's band `bg-theme-300` ([themes.md](themes.md), color ramp).
 - Keep the divider width and color in the shared module. Use equal top and bottom padding to center row content between separators.
 
 ## Visual design

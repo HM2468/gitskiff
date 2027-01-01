@@ -18,8 +18,8 @@
      query.empty? ? request.path : "#{request.path}?#{query.to_query}"
    end %>
 
-<section class="w-full border border-(--app-panel-border) rounded-lg list-surface overflow-hidden">
-  <div class="list-header px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
+<section class="w-full border border-(--app-panel-border) rounded-lg bg-theme-200 overflow-hidden">
+  <div class="bg-theme-300 px-5 py-3 border-b border-gray-200 flex flex-wrap items-center gap-3">
     <div class="flex items-baseline gap-2 mr-auto">
       <h2 class="section-title"><%= t('repos.list.title') %></h2>
       <span class="text-xs text-gray-500"><%= t('repos.list.total', count: repos.total_count) %></span>
@@ -66,7 +66,7 @@
   <% if repos.any? %>
     <div class="overflow-x-auto">
       <table class="min-w-full text-sm">
-        <thead class="list-surface text-xs font-semibold text-gray-500">
+        <thead class="bg-theme-200 text-xs font-semibold text-gray-500">
           <tr>
             <th class="px-5 py-3 text-left min-w-64"><%= t('repos.list.columns.name') %></th>
             <th class="px-5 py-3 text-left w-32"><%= t('repos.list.columns.visibility') %></th>

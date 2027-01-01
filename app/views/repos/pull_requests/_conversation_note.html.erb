@@ -6,7 +6,7 @@
         subject: OpenStruct.new(name: author[:name].to_s, avatar_url: author[:avatar_url]),
         size: :sm, link: false %>
 
-  <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden list-surface">
+  <div class="flex-1 min-w-0 border border-(--app-panel-border) rounded-lg overflow-hidden bg-theme-200">
     <div class="group"
          <% if can_act %>
          data-controller="pr-note"
@@ -16,7 +16,7 @@
          data-pr-note-root-value="true"
          data-pr-note-confirm-value="<%= t('repos.pull_requests.show.confirm_delete_comment') %>"
          <% end %>>
-      <div class="flex items-center gap-2 px-4 py-2 list-header border-b border-(--app-list-divider) text-xs">
+      <div class="flex items-center gap-2 px-4 py-2 bg-theme-300 border-b border-(--app-list-divider) text-xs">
         <span class="font-medium text-gray-900"><%= author[:name] %></span>
         <% if note[:repo_role].present? %>
           <span class="text-gray-400 border border-(--app-panel-border) rounded px-1.5 py-0.5"><%= note[:repo_role] %></span>

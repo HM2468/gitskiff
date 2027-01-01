@@ -240,7 +240,7 @@
 
           <% elsif @blob[:is_markup] %>
             <%# Markup files (Markdown, AsciiDoc, etc.) rendered as HTML %>
-            <div class="list-surface p-8">
+            <div class="bg-theme-200 p-8">
               <%= render 'shared/document_prose', html: @blob[:content]&.html_safe, search_mark: @search_mark %>
             </div>
 

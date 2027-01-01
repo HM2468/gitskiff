@@ -80,13 +80,11 @@ Selected differs from hover by its color bar and ink, not by lightness alone. A 
 
 ### Where each step goes
 
-- Table headers and the latest commit row: 300 (today `list-header`).
-- List ground: 200 (today `list-surface`).
+- Table headers and the latest commit row: 300.
+- List ground: 200.
 - Inputs: 200, hover 300.
 - Borders and dividers: 400; white 14% on dark side chrome.
 - Text and icons on 500: `theme-500-fg`.
-
-`list-header` and `list-surface` are replaced in phase 2; do not add new uses.
 
 ### Contrast
 
