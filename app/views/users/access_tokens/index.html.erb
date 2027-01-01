@@ -7,11 +7,11 @@
   </div>
 
   <% if @raw_token.present? %>
-    <div class="rounded-lg border border-green-200 bg-green-50 px-5 py-4"
+    <div class="rounded-lg border border-success-border bg-success-bg px-5 py-4"
          data-controller="flash"
          data-flash-duration-value="0"
          data-action="clipboard:copied->flash#dismissLater">
-      <p class="text-sm font-medium text-green-800"><%= t('profiles.access_tokens.copy_now') %></p>
+      <p class="text-sm font-medium text-success"><%= t('profiles.access_tokens.copy_now') %></p>
       <div class="mt-3 flex items-center gap-2" data-controller="clipboard" data-clipboard-text-value="<%= @raw_token %>">
         <input type="text" readonly value="<%= @raw_token %>" class="form-input min-w-0 flex-1 bg-white font-mono">
         <span class="relative shrink-0">
@@ -56,12 +56,12 @@
                 <% if token.revoked? %>
                   <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-600"><%= t('profiles.access_tokens.status.revoked') %></span>
                 <% elsif token.expired? %>
-                  <span class="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600"><%= t('profiles.access_tokens.status.expired') %></span>
+                  <span class="rounded-full bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger"><%= t('profiles.access_tokens.status.expired') %></span>
                 <% end %>
               </div>
               <div class="mb-1.5 flex flex-wrap gap-1.5">
                 <% token.scopes.each do |scope| %>
-                  <span class="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700"><%= scope %></span>
+                  <span class="rounded bg-info-bg px-1.5 py-0.5 font-mono text-xs text-info"><%= scope %></span>
                 <% end %>
               </div>
               <p class="text-xs text-gray-400">

@@ -41,7 +41,7 @@
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
               <label class="form-label">
-                <%= t('repos.settings.members.users_label') %> <span class="text-red-500">*</span>
+                <%= t('repos.settings.members.users_label') %> <span class="text-danger">*</span>
               </label>
               <%= render 'shared/user_dropdown_list',
                     remote_url: repo_settings_member_candidates_path(params[:namespace], params[:repo_path], access_level: 'developer'),
@@ -52,7 +52,7 @@
             </div>
             <div>
               <label class="form-label">
-                <%= t('repos.settings.members.access_level_label') %> <span class="text-red-500">*</span>
+                <%= t('repos.settings.members.access_level_label') %> <span class="text-danger">*</span>
               </label>
               <%= ui_select_dropdown name: 'repo_member[access_level]',
                     id: 'repo_member_access_level',
@@ -95,7 +95,7 @@
                 <span class="text-sm font-semibold text-gray-900 truncate" title="<%= member.user.name %>"><%= member.user.name %></span>
                 <span class="text-xs text-gray-400 truncate" title="<%= "@#{member.user.username}" %>">@<%= member.user.username %></span>
                 <% if member.level_owner? && member.invited_by_id.blank? %>
-                  <span class="text-xs px-1.5 py-0.5 rounded-full font-medium bg-amber-100 text-amber-700 flex-shrink-0">
+                  <span class="text-xs px-1.5 py-0.5 rounded-full font-medium bg-warning-bg text-warning flex-shrink-0">
                     <%= t('repos.settings.members.source_creator') %>
                   </span>
                 <% end %>

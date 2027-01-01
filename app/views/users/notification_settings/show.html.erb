@@ -41,7 +41,7 @@
             <%# One line: the table scrolls sideways (overflow-x-auto) instead %>
             <span class="block whitespace-nowrap"><%= t("notification_settings.channels.#{channel}") %></span>
             <% unless @settings.master_enabled?(channel) %>
-              <span class="block text-xs font-normal text-amber-600"><%= t('notification_settings.master_off') %></span>
+              <span class="block text-xs font-normal text-warning"><%= t('notification_settings.master_off') %></span>
             <% end %>
           </th>
         <% end %>

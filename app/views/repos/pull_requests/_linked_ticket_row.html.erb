@@ -11,7 +11,7 @@
     data-ticket-select-target="row" data-id="<%= ticket.id %>">
   <% if elsewhere %>
     <span class="tooltip-wrap inline-flex flex-shrink-0">
-      <%= remix_icon(:error_warning, extra_class: 'text-sm text-amber-500') %>
+      <%= remix_icon(:error_warning, extra_class: 'text-sm text-warning') %>
       <span class="tooltip-tip">
         <% if ticket.repo %>
           <%= t('repos.pull_requests.show.sidebar.other_repository_ticket', repo: ticket.repo.path_with_namespace) %>

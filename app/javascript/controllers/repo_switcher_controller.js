@@ -99,7 +99,7 @@ export default class extends Controller {
       this._render(data.html, query)
     } catch (error) {
       if (request !== this._request) return
-      this._listEl.replaceChildren(this._message(this.i18nLoadFailedValue, "text-red-500"))
+      this._listEl.replaceChildren(this._message(this.i18nLoadFailedValue, "text-danger"))
       console.error(error)
     }
   }

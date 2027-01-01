@@ -15,7 +15,7 @@
           method: :post, data: { turbo: false, debounce: true } do |f| %>
       <div class="space-y-5 px-6 py-5">
         <% if @token.errors[:base].any? %>
-          <p class="text-sm text-red-600"><%= @token.errors[:base].to_sentence %></p>
+          <p class="text-sm text-danger"><%= @token.errors[:base].to_sentence %></p>
         <% end %>
 
         <%# Name + expiry keep the half-width measure of the OAuth form;

@@ -7,11 +7,11 @@
     <% if pr.merged? %>
       <%= remix_icon(:prs, extra_class: 'text-purple-500 text-lg') %>
     <% elsif pr.closed? %>
-      <%= remix_icon(:pr_closed, extra_class: 'text-red-400 text-lg') %>
+      <%= remix_icon(:pr_closed, extra_class: 'text-danger text-lg') %>
     <% elsif pr.draft? %>
       <%= remix_icon(:pr_draft, extra_class: 'text-gray-400 text-lg') %>
     <% else %>
-      <%= remix_icon(:pr, extra_class: 'text-green-500 text-lg') %>
+      <%= remix_icon(:pr, extra_class: 'text-success text-lg') %>
     <% end %>
   </div>
 
@@ -47,13 +47,13 @@
       <% if !pr.draft? %>
         <% if pr.check_state_check_approved? %>
           <span class="text-gray-300">&middot;</span>
-          <span class="text-green-600 flex items-center gap-0.5">
+          <span class="text-success flex items-center gap-0.5">
             <%= remix_icon(:check, extra_class: 'text-xs') %>
             <%= t('repos.pull_requests.index.meta.approved') %>
           </span>
         <% elsif pr.check_state_check_pending? %>
           <span class="text-gray-300">&middot;</span>
-          <span class="text-orange-500">
+          <span class="text-warning">
             <%= t('repos.pull_requests.index.meta.review_required') %>
           </span>
         <% end %>

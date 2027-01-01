@@ -24,7 +24,7 @@
         <%= t('repos.settings.danger.title') %>
       </h2>
 
-      <div class="border border-red-300 rounded-lg divide-y divide-red-200">
+      <div class="border border-danger-border rounded-lg divide-y divide-danger-border">
 
         <%# Change visibility %>
         <% if can_change_visibility %>
@@ -179,7 +179,7 @@
                 <label class="flex items-start gap-3 cursor-pointer">
                   <%= f.radio_button 'repo[visibility]', v,
                         checked: @repo.visibility == v,
-                        class: 'mt-0.5 text-red-600 focus:ring-red-500',
+                        class: 'mt-0.5 text-danger focus:ring-danger',
                         id: "danger_visibility_#{v}" %>
                   <div>
                     <span class="text-sm font-medium text-gray-900">

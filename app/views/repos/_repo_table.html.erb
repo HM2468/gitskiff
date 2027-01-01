@@ -82,7 +82,7 @@
                 <div class="flex items-center gap-2">
                   <%= link_to repo.name.presence || repo.path, repo_path(repo.namespace.path, repo.path), class: 'font-medium text-gray-900 hover:text-(--color-primary) truncate' %>
                   <% if repo.archived? %>
-                    <span class="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-xs leading-none text-amber-700">
+                    <span class="inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-warning-border bg-warning-bg px-1.5 py-0.5 text-xs leading-none text-warning">
                       <%= remix_icon(:archive, extra_class: 'text-xs') %><%= t('repos.list.status.archived') %>
                     </span>
                   <% end %>

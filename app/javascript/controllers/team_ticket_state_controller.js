@@ -70,7 +70,7 @@ export default class extends Controller {
     const ind = row.querySelector("[data-indicator]")
     if (!ind) return
     ind.textContent = success ? "✓" : "✗"
-    ind.className = `text-xs font-medium transition-opacity duration-300 ${success ? "text-green-600" : "text-red-500"}`
+    ind.className = `text-xs font-medium transition-opacity duration-300 ${success ? "text-success" : "text-danger"}`
     ind.style.opacity = "1"
     clearTimeout(ind._timer)
     ind._timer = setTimeout(() => {
@@ -223,7 +223,7 @@ export default class extends Controller {
       if (title) {
         const error = document.createElement("p")
         error.dataset.saveError = ""
-        error.className = "mt-1 text-xs text-red-600"
+        error.className = "mt-1 text-xs text-danger"
         error.setAttribute("role", "alert")
         renderMessageWithEmphasis(error, data.error)
         title.after(error)

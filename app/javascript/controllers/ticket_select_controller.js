@@ -196,7 +196,7 @@ export default class extends Controller {
       remove.dataset.id = id
       remove.dataset.action = "click->ticket-select#remove"
       remove.className =
-        "flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full leading-none text-red-500 hover:text-red-700"
+        "flex h-4 w-4 flex-shrink-0 items-center justify-center rounded-full leading-none text-danger hover:text-danger"
       remove.setAttribute("aria-label", label.dataset.removeLabel || "")
       remove.textContent = "×"
       chip.appendChild(remove)

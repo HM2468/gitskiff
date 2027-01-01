@@ -19,7 +19,7 @@
         <%# Repository name %>
         <div class="mb-5">
           <label class="form-label" for="repo_name">
-            <%= t('repos.settings.basic.name') %> <span class="text-red-500">*</span>
+            <%= t('repos.settings.basic.name') %> <span class="text-danger">*</span>
           </label>
           <%= f.text_field :name,
                 id: 'repo_name',
@@ -34,7 +34,7 @@
         <%# Path (read-only display + editable slug) %>
         <div class="mb-5">
           <label class="form-label" for="repo_path">
-            <%= t('repos.settings.basic.path') %> <span class="text-red-500">*</span>
+            <%= t('repos.settings.basic.path') %> <span class="text-danger">*</span>
           </label>
           <p class="form-hint -mt-1 mb-1.5"><%= t('repos.settings.basic.path_hint') %></p>
           <div class="form-input-borderless flex h-(--control-height) items-stretch overflow-hidden rounded-md">

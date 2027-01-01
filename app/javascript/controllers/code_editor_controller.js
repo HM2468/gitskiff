@@ -308,7 +308,7 @@ export default class extends Controller {
       })
       this.previewPaneTarget.innerHTML = await resp.text()
     } catch {
-      this.previewPaneTarget.innerHTML = `<span class="text-red-500 text-sm px-4 py-3 block">${this.previewFailedMessageValue}</span>`
+      this.previewPaneTarget.innerHTML = `<span class="text-danger text-sm px-4 py-3 block">${this.previewFailedMessageValue}</span>`
     }
   }
 

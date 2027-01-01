@@ -161,7 +161,7 @@ export default class extends Controller {
       this.previewPaneTarget.innerHTML = html
     } catch {
       if (request.signal.aborted || this._previewRequest !== request || !this.element.isConnected) return
-      this.previewPaneTarget.innerHTML = `<span class="text-red-500 text-sm">${this.previewFailedMessageValue}</span>`
+      this.previewPaneTarget.innerHTML = `<span class="text-danger text-sm">${this.previewFailedMessageValue}</span>`
     }
   }
 

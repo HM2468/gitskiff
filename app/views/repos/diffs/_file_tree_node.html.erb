@@ -37,17 +37,17 @@
       <span class="inline-flex items-center justify-center w-4 h-4 flex-shrink-0"></span>
       <span class="inline-flex items-center justify-center w-4 h-4 flex-shrink-0 ml-1">
         <% if df.new_file? %>
-          <%= remix_icon(:file_add, extra_class: 'text-green-500 text-sm') %>
+          <%= remix_icon(:file_add, extra_class: 'text-success text-sm') %>
         <% elsif df.deleted_file? %>
-          <%= remix_icon(:file_damage, extra_class: 'text-red-400 text-sm') %>
+          <%= remix_icon(:file_damage, extra_class: 'text-danger text-sm') %>
         <% else %>
           <%= remix_icon(:file, extra_class: 'text-gray-400 text-sm') %>
         <% end %>
       </span>
       <span class="truncate flex-1 ml-1" title="<%= name %>"><%= name %></span>
       <span class="flex-shrink-0 text-xs font-medium ml-2">
-        <% if df.added_lines > 0 %><span class="text-green-600">+<%= df.added_lines %></span><% end %>
-        <% if df.removed_lines > 0 %><span class="text-red-400 ml-0.5">-<%= df.removed_lines %></span><% end %>
+        <% if df.added_lines > 0 %><span class="text-success">+<%= df.added_lines %></span><% end %>
+        <% if df.removed_lines > 0 %><span class="text-danger ml-0.5">-<%= df.removed_lines %></span><% end %>
       </span>
     </a>
   <% end %>

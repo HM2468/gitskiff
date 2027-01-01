@@ -304,7 +304,7 @@ export default class extends Controller {
     items.forEach(({ label, action, danger }) => {
       const btn = document.createElement("button")
       btn.type = "button"
-      btn.className = `dropdown-item w-full text-left${danger ? " text-red-600" : ""}`
+      btn.className = `dropdown-item w-full text-left${danger ? " text-danger" : ""}`
       btn.textContent = label
       btn.addEventListener("click", () => {
         this._closeMenu()

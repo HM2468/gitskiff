@@ -82,7 +82,7 @@ export default class extends Controller {
       // A query typed while the list was loading narrows it now
       this.filter(this._searchEl.value)
     } catch (error) {
-      this._listEl.innerHTML = `<div class="px-3 py-2 text-xs text-red-500">${this.i18nLoadFailedValue}</div>`
+      this._listEl.innerHTML = `<div class="px-3 py-2 text-xs text-danger">${this.i18nLoadFailedValue}</div>`
       console.error(error)
     } finally {
       this._loading = false

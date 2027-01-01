@@ -37,7 +37,7 @@
 
         <div class="mb-3">
           <label class="form-label">
-            <%= t('repos.settings.deploy_keys.title_label') %> <span class="text-red-500">*</span>
+            <%= t('repos.settings.deploy_keys.title_label') %> <span class="text-danger">*</span>
           </label>
           <input type="text"
                  data-deploy-keys-target="titleInput"
@@ -47,7 +47,7 @@
 
         <div class="mb-3">
           <label class="form-label">
-            <%= t('repos.settings.deploy_keys.key_label') %> <span class="text-red-500">*</span>
+            <%= t('repos.settings.deploy_keys.key_label') %> <span class="text-danger">*</span>
           </label>
           <textarea data-deploy-keys-target="keyInput"
                     rows="4"
@@ -70,7 +70,7 @@
           <button type="button"
                   data-action="click->collapse#close"
                   class="btn btn-secondary btn-sm px-4"><%= t('common.cancel') %></button>
-          <span data-deploy-keys-target="errorMsg" class="text-xs text-red-500 hidden"></span>
+          <span data-deploy-keys-target="errorMsg" class="text-xs text-danger hidden"></span>
         </div>
       </div>
 
@@ -88,7 +88,7 @@
                   <div class="flex items-center gap-2 mb-1">
                     <%= remix_icon(:key, extra_class: 'text-sm text-gray-400 flex-shrink-0') %>
                     <span class="text-sm font-semibold text-gray-900"><%= dk.title %></span>
-                    <span class="text-xs px-1.5 py-0.5 rounded-full font-medium <%= ref.enabled? ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' %>">
+                    <span class="text-xs px-1.5 py-0.5 rounded-full font-medium <%= ref.enabled? ? 'bg-success-bg text-success' : 'bg-gray-100 text-gray-500' %>">
                       <%= ref.enabled? ? t('repos.settings.deploy_keys.enabled') : t('repos.settings.deploy_keys.read_only') %>
                     </span>
                   </div>

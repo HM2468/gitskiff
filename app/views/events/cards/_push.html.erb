@@ -16,12 +16,12 @@
   <% end %>
 <% elsif action[:is_rm_ref] %>
   <div class="text-gray-600 mb-1.5">
-    <span class="inline-block bg-red-500 text-white text-xs rounded px-1 mr-1"><%= t('home.dashboard.feed.push.delete') %></span>
+    <span class="inline-block bg-danger text-white text-xs rounded px-1 mr-1"><%= t('home.dashboard.feed.push.delete') %></span>
     <%= remix_icon(ref_icon_key, extra_class: 'text-gray-400 mr-1') %><%= ref_label %>
   </div>
 <% elsif action[:is_force_push] %>
   <div class="text-gray-600 mb-1.5">
-    <span class="inline-block bg-red-500 text-white text-xs rounded px-1 mr-1"><%= t('home.dashboard.feed.push.force_push') %></span>
+    <span class="inline-block bg-danger text-white text-xs rounded px-1 mr-1"><%= t('home.dashboard.feed.push.force_push') %></span>
     <%= remix_icon(ref_icon_key, extra_class: 'text-gray-400 mr-1') %><%= ref_label %>
   </div>
 <% else %>

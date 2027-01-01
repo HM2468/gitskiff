@@ -55,7 +55,7 @@
         </div>
 
         <% if @repo&.archived? %>
-          <div class="border-b border-amber-200 bg-amber-50 px-6 py-2 text-center text-sm text-amber-800 flex-shrink-0">
+          <div class="border-b border-warning-border bg-warning-bg px-6 py-2 text-center text-sm text-warning flex-shrink-0">
             <%= remix_icon(:archive, extra_class: 'mr-1 align-[-2px]') %>
             <%= t('repos.archived_notice') %>
           </div>

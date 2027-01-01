@@ -34,12 +34,12 @@
       <div class="flex flex-wrap items-center gap-2 mb-2">
         <h1 class="text-xl font-bold text-gray-900"><%= @release.title %></h1>
         <% if @repo.releases.order(id: :desc).first&.id == @release.id %>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-700">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-info-bg text-info">
             <%= t('repos.releases.index.latest_badge') %>
           </span>
         <% end %>
         <% if @release.is_prerelease? %>
-          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-warning-bg text-warning">
             <%= t('repos.releases.index.pre_release_badge') %>
           </span>
         <% end %>

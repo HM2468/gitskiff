@@ -141,8 +141,8 @@ export default class extends Controller {
       return
     }
     this._normalizeRow(row, false)
-    row.classList.add("bg-blue-50")
-    setTimeout(() => row.classList.remove("bg-blue-50"), 1500)
+    row.classList.add("bg-info-bg")
+    setTimeout(() => row.classList.remove("bg-info-bg"), 1500)
     this.backlogTarget.prepend(row)
   }
 

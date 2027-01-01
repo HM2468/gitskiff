@@ -138,7 +138,7 @@ export default class extends Controller {
       <div data-controller="modal">
         <button type="button"
                 data-action="click->modal#open"
-                class="text-gray-400 hover:text-red-500 transition-colors">
+                class="text-gray-400 hover:text-danger transition-colors">
           <i class="ri-delete-bin-line text-base"></i>
         </button>
         <dialog data-modal-target="dialog"

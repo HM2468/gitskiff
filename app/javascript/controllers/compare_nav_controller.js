@@ -63,7 +63,7 @@ export default class extends Controller {
       content.innerHTML = data.html || ""
     } catch (_e) {
       if (request.signal.aborted) return
-      content.innerHTML = `<div class="py-8 text-center text-sm text-red-400">${this.loadFailedMessageValue}</div>`
+      content.innerHTML = `<div class="py-8 text-center text-sm text-danger">${this.loadFailedMessageValue}</div>`
     }
   }
 

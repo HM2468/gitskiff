@@ -146,7 +146,7 @@
           <div class="grid grid-cols-[1.5rem_minmax(0,1fr)_4rem_2.5rem] items-end gap-4 rounded-lg bg-white p-3">
             <div></div>
             <div>
-              <label class="form-label"><%= t('teams.settings.ticket_priority.preset_name') %> <span class="text-red-500">*</span></label>
+              <label class="form-label"><%= t('teams.settings.ticket_priority.preset_name') %> <span class="text-danger">*</span></label>
               <%= text_field_tag :preset_name,
                     t('ticket_priority_presets.custom'),
                     class: 'form-input form-input-borderless w-9/10',

@@ -72,7 +72,7 @@ export default class extends Controller {
       .then((r) => r.json())
       .then((calendar) => this.renderHeatmap(calendar))
       .catch(() => {
-        this.heatmapTarget.innerHTML = `<span class="text-red-400">${this.esc(this.i18n.load_failed ?? "")}</span>`
+        this.heatmapTarget.innerHTML = `<span class="text-danger">${this.esc(this.i18n.load_failed ?? "")}</span>`
       })
   }
 
@@ -315,7 +315,7 @@ export default class extends Controller {
       })
       .catch(() => {
         if (replace)
-          this.eventsTarget.innerHTML = `<p class="text-red-400 text-sm text-center py-8">${this.esc(this.i18n.activity_load_failed ?? "")}</p>`
+          this.eventsTarget.innerHTML = `<p class="text-danger text-sm text-center py-8">${this.esc(this.i18n.activity_load_failed ?? "")}</p>`
       })
   }
 

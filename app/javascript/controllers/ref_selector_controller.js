@@ -136,7 +136,7 @@ export default class extends Controller {
     } catch (e) {
       if (request !== this._request) return
       console.error("[ref-selector] fetch failed:", e, url.toString())
-      this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-red-400 text-center">${this.i18nLoadFailedValue}</div>`
+      this.listTarget.innerHTML = `<div class="px-4 py-6 text-sm text-danger text-center">${this.i18nLoadFailedValue}</div>`
       return
     }
 

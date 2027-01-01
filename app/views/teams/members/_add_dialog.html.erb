@@ -15,12 +15,12 @@
       </div>
       <div class="space-y-4 rounded-b-xl bg-white px-6 py-5">
         <div>
-          <label class="form-label"><%= t('teams.members.add_dialog.users') %> <span class="text-red-500">*</span></label>
+          <label class="form-label"><%= t('teams.members.add_dialog.users') %> <span class="text-danger">*</span></label>
           <%= render 'shared/user_dropdown_list', remote_url: team_member_candidates_path(team_path),
                      input_name: 'user_ids', mode: :multiple %>
         </div>
         <div>
-          <label class="form-label"><%= t('teams.members.columns.role') %> <span class="text-red-500">*</span></label>
+          <label class="form-label"><%= t('teams.members.columns.role') %> <span class="text-danger">*</span></label>
           <%= ui_select_dropdown name: 'role_id', options: role_options, selected: default_role_id %>
         </div>
         <div class="flex justify-end gap-3 pt-1">

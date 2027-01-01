@@ -34,9 +34,9 @@
           <span class="diff-file-path"><%= diff_file.file_path %></span>
         <% end %>
         <% if diff_file.new_file? %>
-          <span class="text-xs text-green-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.added') %></span>
+          <span class="text-xs text-success font-semibold flex-shrink-0"><%= t('repos.commits.show.added') %></span>
         <% elsif diff_file.deleted_file? %>
-          <span class="text-xs text-red-600 font-semibold flex-shrink-0"><%= t('repos.commits.show.deleted') %></span>
+          <span class="text-xs text-danger font-semibold flex-shrink-0"><%= t('repos.commits.show.deleted') %></span>
         <% end %>
         <span data-controller="clipboard" data-clipboard-text-value="<%= diff_file.file_path %>" class="relative flex-shrink-0">
           <button class="diff-file-action-btn tooltip-wrap" data-action="click->clipboard#copy">

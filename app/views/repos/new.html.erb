@@ -26,7 +26,7 @@
         <div class="tinted-card">
           <%# Repository name %>
           <div>
-            <label class="form-label"><%= t('repos.new.name_label') %> <span class="text-red-500">*</span></label>
+            <label class="form-label"><%= t('repos.new.name_label') %> <span class="text-danger">*</span></label>
             <%= f.text_field :name,
                   value: @repo.name,
                   placeholder: t('repos.new.name_placeholder'),
@@ -75,7 +75,7 @@
 
             <%# Repository path %>
             <div class="flex-1">
-              <label class="form-label"><%= t('repos.new.path') %> <span class="text-red-500">*</span></label>
+              <label class="form-label"><%= t('repos.new.path') %> <span class="text-danger">*</span></label>
               <%= f.text_field :path,
                     value: @repo.path,
                     placeholder: t('repos.new.path_placeholder'),
@@ -119,7 +119,7 @@
         <%# Visibility %>
         <div class="tinted-card flex items-center justify-between">
           <div>
-            <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.visibility_label') %> <span class="text-red-500">*</span></p>
+            <p class="text-sm font-semibold text-gray-900"><%= t('repos.new.visibility_label') %> <span class="text-danger">*</span></p>
             <p class="text-xs text-gray-600 mt-0.5"><%= t('repos.new.visibility_hint') %></p>
           </div>
           <% trigger = capture do %>

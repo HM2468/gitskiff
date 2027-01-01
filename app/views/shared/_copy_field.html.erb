@@ -3,7 +3,7 @@
     value:      value to display and copy
     copy_key / copied_key: button label / copied tooltip label (i18n keys) %>
 <div>
-  <p class="text-green-800 text-xs font-medium"><%= label %></p>
+  <p class="text-success text-xs font-medium"><%= label %></p>
   <div class="mt-1.5 flex items-center gap-2" data-controller="clipboard" data-clipboard-text-value="<%= value %>">
     <input type="text" readonly value="<%= value %>" class="form-input min-w-0 flex-1 font-mono" aria-label="<%= label %>">
     <span class="relative shrink-0">

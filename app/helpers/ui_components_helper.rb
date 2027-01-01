@@ -138,7 +138,7 @@ module UiComponentsHelper
            else
       t('profiles.sshkeys.last_used_months', n: (days / 30).floor)
            end
-    color = days < 7 ? 'text-green-600' : 'text-gray-400'
+    color = days < 7 ? 'text-success' : 'text-gray-400'
     [ text, color ]
   end
 
@@ -452,7 +452,7 @@ module UiComponentsHelper
   def _ui_field_wrap(field_html, label: nil, label_for: nil, hint: nil, error: nil, required: false)
     tag.div do
       if label.present?
-        label_text = required ? safe_join([ label, ' ', tag.span('*', class: 'text-red-500') ]) : label
+        label_text = required ? safe_join([ label, ' ', tag.span('*', class: 'text-danger') ]) : label
         concat(tag.label(label_text, for: label_for, class: 'form-label'))
       end
       concat(field_html)

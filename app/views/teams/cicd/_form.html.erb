@@ -37,7 +37,7 @@
     <span class="text-sm"><%= t('cicd.enabled') %></span>
   </div>
   <% if @integration.persisted? %>
-    <p class="text-sm text-amber-800"><%= t('cicd.disable_warning') %></p>
+    <p class="text-sm text-warning"><%= t('cicd.disable_warning') %></p>
   <% end %>
   <div class="flex flex-wrap gap-3">
     <%= ui_button t('common.save'), variant: :primary, type: :submit %>

@@ -29,7 +29,7 @@
     <% end %>
 
     <div data-controller="modal">
-      <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
+      <button type="button" class="dropdown-item text-danger" data-action="click->modal#open">
         <%= remix_icon(:delete, extra_class: 'text-base') %>
         <%= t('teams.dashboard.tickets.delete_forever') %>
       </button>
@@ -73,7 +73,7 @@
       <%# Repo issues have no recycle bin: delete is permanent. %>
       <div data-controller="modal">
         <% if repo_ticket_context? %>
-        <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
+        <button type="button" class="dropdown-item text-danger" data-action="click->modal#open">
           <%= remix_icon(:delete, extra_class: 'text-base') %>
           <%= t('common.delete') %>
         </button>
@@ -84,7 +84,7 @@
                 confirm_method: :delete,
                 confirm_label:  t('common.delete') %>
       <% else %>
-        <button type="button" class="dropdown-item text-red-600" data-action="click->modal#open">
+        <button type="button" class="dropdown-item text-danger" data-action="click->modal#open">
           <%= remix_icon(:recycle_bin, extra_class: 'text-base') %>
           <%= t('teams.dashboard.tickets.move_to_trash') %>
         </button>

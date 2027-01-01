@@ -39,7 +39,7 @@
                 <div class="min-w-0">
                   <div class="flex items-center gap-2">
                     <p class="text-sm font-semibold text-gray-900 truncate" title="<%= policy.name %>"><%= policy.name %></p>
-                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= policy.state_active? ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' %>">
+                    <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium <%= policy.state_active? ? 'bg-success-bg text-success' : 'bg-gray-100 text-gray-600' %>">
                       <%= t("repos.settings.branch_protection.states.#{policy.state}") %>
                     </span>
                   </div>
@@ -92,7 +92,7 @@
                   <%= button_to t('repos.settings.branch_protection.delete'),
                         repo_settings_destroy_branch_protection_path(params[:namespace], params[:repo_path], policy.id),
                         method: :delete,
-                        class: ui_button_class(:secondary, size: :sm, extra_class: 'text-red-600 border-red-200 hover:bg-red-50'),
+                        class: ui_button_class(:secondary, size: :sm, extra_class: 'text-danger border-danger-border hover:bg-danger-bg'),
                         form: { data: { turbo_confirm: t('repos.settings.branch_protection.delete_confirm_html', name: policy.name) } } %>
                 </div>
               </div>

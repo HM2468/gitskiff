@@ -38,7 +38,7 @@
         <div class="flex gap-3 items-start">
           <div class="w-56 flex-shrink-0">
             <label class="form-label">
-              <%= t('repos.settings.readonly_files.branch_label') %> <span class="text-red-500">*</span>
+              <%= t('repos.settings.readonly_files.branch_label') %> <span class="text-danger">*</span>
             </label>
             <%= render 'shared/ref_selector',
                   branches_url:   repo_refs_path(params[:namespace], params[:repo_path], type: 'branches'),
@@ -52,7 +52,7 @@
           </div>
           <div class="flex-1">
             <label class="form-label">
-              <%= t('repos.settings.readonly_files.path_label') %> <span class="text-red-500">*</span>
+              <%= t('repos.settings.readonly_files.path_label') %> <span class="text-danger">*</span>
             </label>
             <input type="text"
                    data-readonly-files-target="pathInput"
@@ -61,7 +61,7 @@
                    class="form-input form-input-borderless">
           </div>
         </div>
-        <p data-readonly-files-target="errorMsg" class="text-xs text-red-500 mt-1 hidden"></p>
+        <p data-readonly-files-target="errorMsg" class="text-xs text-danger mt-1 hidden"></p>
       </div>
 
       <%# List — mutually exclusive with the add form: mark it as a collapse

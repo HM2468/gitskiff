@@ -41,8 +41,8 @@ module CicdHelper
 
   CICD_STATE_ICONS = {
     'queued' => [ :time_line, 'text-gray-400' ],
-    'in_progress' => [ :check_running, 'text-amber-500 animate-spin' ],
-    'success' => [ :check_circle, 'text-green-600' ], 'warning' => [ :error_warning, 'text-amber-500' ],
+    'in_progress' => [ :check_running, 'text-warning animate-spin' ],
+    'success' => [ :check_circle, 'text-success' ], 'warning' => [ :error_warning, 'text-warning' ],
     'neutral' => [ :check_neutral, 'text-gray-500' ], 'skipped' => [ :check_neutral, 'text-gray-400' ],
     'cancelled' => [ :check_neutral, 'text-gray-500' ]
   }.freeze
@@ -50,7 +50,7 @@ module CicdHelper
   # nil run: the check has no result on this commit yet
   def cicd_state_icon(run)
     state = run ? (run.status == CheckLifecycle::COMPLETED ? run.conclusion : run.status) : CheckLifecycle::QUEUED
-    icon, color = CICD_STATE_ICONS.fetch(state, [ :error, 'text-red-600' ])
+    icon, color = CICD_STATE_ICONS.fetch(state, [ :error, 'text-danger' ])
     remix_icon(icon, extra_class: "#{color} text-base flex-shrink-0", role: 'img', aria: { label: run ? cicd_run_state(run) : t('cicd.check_missing') })
   end
 

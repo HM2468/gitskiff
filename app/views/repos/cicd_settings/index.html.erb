@@ -45,7 +45,7 @@
                   <%= link_to binding.binding_key, edit_path,
                         class: 'font-mono text-sm font-semibold text-gray-900 hover:text-(--color-primary) break-words',
                         title: binding.binding_key %>
-                  <span class="flex-shrink-0 whitespace-nowrap text-xs px-1.5 py-0.5 rounded-full font-medium <%= active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' %>">
+                  <span class="flex-shrink-0 whitespace-nowrap text-xs px-1.5 py-0.5 rounded-full font-medium <%= active ? 'bg-success-bg text-success' : 'bg-gray-100 text-gray-500' %>">
                     <%= cicd_enabled_label(active) %>
                   </span>
                 </div>

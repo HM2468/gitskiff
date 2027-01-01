@@ -20,16 +20,16 @@ export default class extends Controller {
 
   onDragOver(e) {
     e.preventDefault()
-    this.dropzoneTarget.classList.add("border-blue-400", "bg-blue-50")
+    this.dropzoneTarget.classList.add("border-info", "bg-info-bg")
   }
 
   onDragLeave() {
-    this.dropzoneTarget.classList.remove("border-blue-400", "bg-blue-50")
+    this.dropzoneTarget.classList.remove("border-info", "bg-info-bg")
   }
 
   onDrop(e) {
     e.preventDefault()
-    this.dropzoneTarget.classList.remove("border-blue-400", "bg-blue-50")
+    this.dropzoneTarget.classList.remove("border-info", "bg-info-bg")
     const files = Array.from(e.dataTransfer?.files || [])
     if (files.length) this._enqueue(files)
   }
@@ -102,12 +102,12 @@ export default class extends Controller {
 
       const icon =
         entry.status === "error"
-          ? `<i class="ri-error-warning-line text-red-400 flex-shrink-0"></i>`
+          ? `<i class="ri-error-warning-line text-danger flex-shrink-0"></i>`
           : entry.status === "uploading"
             ? `<i class="ri-loader-4-line text-gray-400 flex-shrink-0 animate-spin"></i>`
             : `<i class="ri-attachment-2 text-gray-400 flex-shrink-0"></i>`
 
-      const name = `<span class="flex-1 truncate ${entry.status === "error" ? "text-red-600" : "text-gray-700"}">${this._escape(entry.file.name)}</span>`
+      const name = `<span class="flex-1 truncate ${entry.status === "error" ? "text-danger" : "text-gray-700"}">${this._escape(entry.file.name)}</span>`
       const size = `<span class="text-xs text-gray-400 flex-shrink-0">${this._humanSize(entry.file.size)}</span>`
 
       const retry =
@@ -117,7 +117,7 @@ export default class extends Controller {
           : ""
 
       const remove = `<button type="button" data-action="click->file-drop#removeFile" data-idx="${idx}"
-                               class="text-gray-400 hover:text-red-500 flex-shrink-0 ml-1">
+                               class="text-gray-400 hover:text-danger flex-shrink-0 ml-1">
                         <i class="ri-close-line text-sm"></i>
                       </button>`
 

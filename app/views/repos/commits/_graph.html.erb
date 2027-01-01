@@ -12,7 +12,7 @@
     <% if graph[:next_cursor] %>
       <%= render 'shared/load_more', text: t('common.load_more'), extra_class: 'mt-4',
             data: { commit_graph_target: 'button', action: 'click->commit-graph#loadMore' } %>
-      <p class="mt-2 text-sm text-red-600" role="status" hidden data-commit-graph-target="error"><%= t('common.load_failed') %></p>
+      <p class="mt-2 text-sm text-danger" role="status" hidden data-commit-graph-target="error"><%= t('common.load_failed') %></p>
     <% end %>
   </section>
 <% end %>

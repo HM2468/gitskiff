@@ -59,9 +59,9 @@
               </button>
             <% end %>
             <% if verdict == 'approved' %>
-              <%= remix_icon(:check, extra_class: 'text-green-500 text-sm', title: t('repos.pull_requests.show.sidebar.verdict_approved')) %>
+              <%= remix_icon(:check, extra_class: 'text-success text-sm', title: t('repos.pull_requests.show.sidebar.verdict_approved')) %>
             <% elsif verdict == 'changes_requested' %>
-              <%= remix_icon(:error_warning, extra_class: 'text-red-500 text-sm', title: t('repos.pull_requests.show.sidebar.verdict_changes_requested')) %>
+              <%= remix_icon(:error_warning, extra_class: 'text-danger text-sm', title: t('repos.pull_requests.show.sidebar.verdict_changes_requested')) %>
             <% end %>
             <% if removable && !code_owner_ids.include?(reviewer.user_id) %>
               <button type="button"

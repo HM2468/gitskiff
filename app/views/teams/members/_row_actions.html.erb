@@ -44,7 +44,7 @@
       <% end %>
     <% end %>
     <% if show_destroy %>
-      <%= button_to team_member_destroy_path(team_path, member.id), method: :delete, class: 'dropdown-item w-full text-left text-red-600',
+      <%= button_to team_member_destroy_path(team_path, member.id), method: :delete, class: 'dropdown-item w-full text-left text-danger',
               form: { data: { turbo_confirm: t('teams.members.confirm_remove_html', name:) } } do %>
         <%= remix_icon(:user_remove, extra_class: 'mr-2') %><%= t('teams.members.actions.remove') %>
       <% end %>

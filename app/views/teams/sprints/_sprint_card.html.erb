@@ -66,7 +66,7 @@
           <% end %>
           <% if can_destroy %>
             <%= button_to delete_team_sprint_path(team_path, sprint), method: :delete,
-                    class: 'dropdown-item w-full text-left text-red-600',
+                    class: 'dropdown-item w-full text-left text-danger',
                     form: { data: { turbo_confirm: t('sprints.delete_confirm_html', title: sprint.title) } } do %>
               <%= t('common.delete') %>
             <% end %>

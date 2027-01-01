@@ -35,16 +35,16 @@ export default class extends Controller {
 
   _onDragOver(e) {
     e.preventDefault()
-    this.dropzoneTarget.classList.add("border-blue-400", "bg-blue-50")
+    this.dropzoneTarget.classList.add("border-info", "bg-info-bg")
   }
 
   _onDragLeave() {
-    this.dropzoneTarget.classList.remove("border-blue-400", "bg-blue-50")
+    this.dropzoneTarget.classList.remove("border-info", "bg-info-bg")
   }
 
   _onDrop(e) {
     e.preventDefault()
-    this.dropzoneTarget.classList.remove("border-blue-400", "bg-blue-50")
+    this.dropzoneTarget.classList.remove("border-info", "bg-info-bg")
     const files = Array.from(e.dataTransfer.files)
     this._uploadFiles(files)
   }
@@ -82,7 +82,7 @@ export default class extends Controller {
       this._addHiddenInput(data.id)
     } catch (err) {
       itemEl.querySelector("[data-status]").textContent = err.message
-      itemEl.classList.add("text-red-600")
+      itemEl.classList.add("text-danger")
     }
   }
 
@@ -95,7 +95,7 @@ export default class extends Controller {
       <span class="flex-1 truncate text-gray-700">${this._escapeHtml(name)}</span>
       <span data-status class="text-gray-400 text-xs flex-shrink-0">…</span>
       <button type="button" data-action="click->uploader#removeFile"
-              class="text-gray-400 hover:text-red-500 flex-shrink-0">
+              class="text-gray-400 hover:text-danger flex-shrink-0">
         <i class="ri-close-line text-sm"></i>
       </button>
     `

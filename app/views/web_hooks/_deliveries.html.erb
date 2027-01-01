@@ -55,7 +55,7 @@
         <div class="border-t border-gray-100 px-4 py-4 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <% if delivery.last_error.present? %>
-              <p class="min-w-0 flex-1 text-xs text-red-600 break-words"><%= delivery.last_error %></p>
+              <p class="min-w-0 flex-1 text-xs text-danger break-words"><%= delivery.last_error %></p>
             <% else %>
               <span></span>
             <% end %>
@@ -75,7 +75,7 @@
           <% delivery.notify_logs.sort_by(&:created_at).reverse_each do |log| %>
             <div class="border border-gray-100 rounded p-3 space-y-2">
               <div class="flex flex-wrap items-center gap-3 text-xs">
-                <span class="<%= log.success? ? 'text-green-600' : 'text-red-500' %>">
+                <span class="<%= log.success? ? 'text-success' : 'text-danger' %>">
                   <%= log.http_status ? "HTTP #{log.http_status}" : t('repos.settings.web_hooks.no_response') %>
                 </span>
                 <span class="text-gray-400"><%= local_time_tag(log.created_at, format: :with_seconds) %></span>

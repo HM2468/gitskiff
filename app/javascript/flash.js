@@ -64,9 +64,9 @@ function flashContainer() {
 function flashClass(type) {
   const base = "pointer-events-auto flex items-center w-full px-4 py-3 rounded-xl shadow-lg text-sm"
   const variants = {
-    notice: "bg-green-50 text-green-800 border border-green-200",
-    alert: "bg-red-50 text-red-800 border border-red-200",
-    info: "bg-blue-50 text-blue-800 border border-blue-200",
+    notice: "bg-success-bg text-success border border-success-border",
+    alert: "bg-danger-bg text-danger border border-danger-border",
+    info: "bg-info-bg text-info border border-info-border",
   }
 
   return `${base} ${variants[type] || variants.info}`

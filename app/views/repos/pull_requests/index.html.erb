@@ -41,7 +41,7 @@
         <%= link_to url_for_filters(base_path, @filters, state: 'open'),
               aria: { label: t('repos.pull_requests.index.open_count', count: @open_count) },
               class: "flex items-center gap-1.5 text-sm glass-card px-3 py-1.5 #{@state == 'open' ? 'text-(--app-tab-selected-fg) font-semibold' : 'font-medium text-gray-500 hover:text-gray-700'}" do %>
-          <%= remix_icon(:pr, extra_class: 'text-base text-green-600') %>
+          <%= remix_icon(:pr, extra_class: 'text-base text-success') %>
           <span><%= t('repos.pull_requests.index.open') %></span>
           <span class="<%= count_badge_class %>"><%= @open_count %></span>
         <% end %>
@@ -57,7 +57,7 @@
         <%= link_to url_for_filters(base_path, @filters, state: 'closed'),
               aria: { label: t('repos.pull_requests.index.closed_count', count: @closed_count) },
               class: "flex items-center gap-1.5 text-sm glass-card px-3 py-1.5 #{@state == 'closed' ? 'text-(--app-tab-selected-fg) font-semibold' : 'font-medium text-gray-500 hover:text-gray-700'}" do %>
-          <%= remix_icon(:pr_closed, extra_class: 'text-base text-red-500') %>
+          <%= remix_icon(:pr_closed, extra_class: 'text-base text-danger') %>
           <span><%= t('repos.pull_requests.index.closed') %></span>
           <span class="<%= count_badge_class %>"><%= @closed_count %></span>
         <% end %>

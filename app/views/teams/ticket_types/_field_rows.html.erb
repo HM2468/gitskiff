@@ -11,7 +11,7 @@
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-sm text-gray-600"><%= t("ticket_field_value_types.#{field.value_type}") %></span>
           <% if field.is_required? %>
-            <span class="rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600"><%= t('teams.settings.ticket_type.required') %></span>
+            <span class="rounded-full bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger"><%= t('teams.settings.ticket_type.required') %></span>
           <% end %>
           <% if field.is_system? %>
             <span class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-500"><%= t('teams.settings.ticket_type.system_field') %></span>

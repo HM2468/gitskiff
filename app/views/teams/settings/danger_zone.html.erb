@@ -22,7 +22,7 @@
       data-delete-confirm-expected-value="<%= @team.path %>">
   <h2 class="page-title mb-6 border-b border-gray-200 pb-4"><%= t('teams.settings.danger.title') %></h2>
 
-  <div class="divide-y divide-red-200 rounded-lg border border-red-300">
+  <div class="divide-y divide-danger-border rounded-lg border border-danger-border">
 
     <%# Transfer ownership %>
     <div class="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
@@ -53,8 +53,8 @@
       </div>
 
       <% if @blockers.any? %>
-        <div class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <p class="flex items-start gap-2 text-sm font-medium text-amber-800">
+        <div class="mt-4 rounded-lg border border-warning-border bg-warning-bg p-4">
+          <p class="flex items-start gap-2 text-sm font-medium text-warning">
             <%= remix_icon(:error_warning, extra_class: 'mt-0.5') %>
             <span class="min-w-0 flex-1"><%= t('teams.settings.danger.blockers_title') %></span>
           </p>

@@ -16,7 +16,7 @@
     <%# Main content mirrors the title + description column on ticket show. %>
     <section class="min-w-0 flex-1 space-y-6 lg:h-full lg:min-h-0 lg:overflow-y-auto lg:pr-1">
       <div>
-        <label class="form-label"><%= t('tickets.form.title') %> <span class="text-red-500">*</span></label>
+        <label class="form-label"><%= t('tickets.form.title') %> <span class="text-danger">*</span></label>
         <input type="text"
                name="ticket[title]"
                value="<%= ticket&.title %>"
@@ -33,7 +33,7 @@
       </div>
 
       <div>
-        <div data-ticket-form-target="error" class="mb-3 hidden text-sm text-red-600"></div>
+        <div data-ticket-form-target="error" class="mb-3 hidden text-sm text-danger"></div>
         <div class="flex flex-wrap gap-3">
           <button type="submit" class="<%= ui_button_class(:primary) %>" data-ticket-form-target="submitBtn">
             <%= t('common.save') %>

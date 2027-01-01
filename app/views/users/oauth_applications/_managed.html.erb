@@ -1,9 +1,9 @@
 <% if @raw_secret.present? %>
-  <div class="space-y-3 rounded-lg border border-green-200 bg-green-50 px-5 py-4"
+  <div class="space-y-3 rounded-lg border border-success-border bg-success-bg px-5 py-4"
        data-controller="flash"
        data-flash-duration-value="0"
        data-action="clipboard:copied->flash#dismissLater">
-    <p class="text-sm font-medium text-green-800"><%= t('profiles.oauth_applications.copy_now_secret') %></p>
+    <p class="text-sm font-medium text-success"><%= t('profiles.oauth_applications.copy_now_secret') %></p>
     <%= render 'shared/copy_field', label: t('profiles.oauth_applications.client_id'),
           value: @reveal_application.uid,
           copy_key: t('profiles.oauth_applications.copy'),
@@ -38,7 +38,7 @@
           <div class="min-w-0 flex-1">
             <div class="mb-1 flex flex-wrap items-center gap-2" <% if managed %> data-controller="clipboard" data-clipboard-text-value="<%= app.uid %>"<% end %>>
               <p class="truncate text-sm font-semibold text-gray-900" title="<%= app.name %>"><%= app.name %></p>
-              <span class="rounded-full px-2 py-0.5 text-xs font-medium <%= grant ? 'bg-green-50 text-green-700' : 'bg-gray-100 text-gray-600' %>">
+              <span class="rounded-full px-2 py-0.5 text-xs font-medium <%= grant ? 'bg-success-bg text-success' : 'bg-gray-100 text-gray-600' %>">
                 <%= t(grant ? 'profiles.authorized_applications.authorized' : 'profiles.authorized_applications.not_authorized') %>
               </span>
               <% if managed %>
@@ -50,7 +50,7 @@
             </div>
             <div class="mb-1.5 flex flex-wrap gap-1.5">
               <% oauth_scope_levels(managed ? app.scopes : grant.scopes).each do |resource, access| %>
-                <span class="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-xs text-blue-700"><%= "#{resource}:#{access}" %></span>
+                <span class="rounded bg-info-bg px-1.5 py-0.5 font-mono text-xs text-info"><%= "#{resource}:#{access}" %></span>
               <% end %>
             </div>
             <% if managed %>

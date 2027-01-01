@@ -22,7 +22,7 @@
     <button type="button" data-action="click->pr-resolve-thread#toggleCollapse" class="flex-shrink-0">
       <span data-pr-resolve-thread-target="collapseIcon" class="inline-block transition-transform"><%= remix_icon(:chevron_down, extra_class: 'text-sm') %></span>
     </button>
-    <span class="<%= 'hidden' unless item[:resolved_state] %> flex items-center gap-1 text-green-700 font-medium"
+    <span class="<%= 'hidden' unless item[:resolved_state] %> flex items-center gap-1 text-success font-medium"
           data-pr-resolve-thread-target="resolvedBadge">
       <%= remix_icon(:check, extra_class: 'text-sm') %>
       <% resolver_name = item.dig(:resolved_user, :name) %>

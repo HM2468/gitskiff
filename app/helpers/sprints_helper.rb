@@ -3,8 +3,8 @@
 module SprintsHelper
   SPRINT_STATUS_BADGE_CLASSES = {
     'planned' => 'bg-gray-100 text-gray-700',
-    'active' => 'bg-blue-50 text-blue-700',
-    'completed' => 'bg-green-50 text-green-700'
+    'active' => 'bg-info-bg text-info',
+    'completed' => 'bg-success-bg text-success'
   }.freeze
 
   def sprint_status_badge(sprint)
@@ -27,11 +27,11 @@ module SprintsHelper
 
     text, classes =
       if remaining.positive?
-        [ t('sprints.days_remaining', count: remaining), remaining <= 2 ? 'text-amber-600' : 'text-gray-600' ]
+        [ t('sprints.days_remaining', count: remaining), remaining <= 2 ? 'text-warning' : 'text-gray-600' ]
       elsif remaining.zero?
-        [ t('sprints.ends_today'), 'text-amber-600' ]
+        [ t('sprints.ends_today'), 'text-warning' ]
       else
-        [ t('sprints.overdue'), 'text-red-600' ]
+        [ t('sprints.overdue'), 'text-danger' ]
       end
     content_tag :span, text, class: "font-medium #{classes}"
   end

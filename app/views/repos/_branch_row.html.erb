@@ -50,7 +50,7 @@
     <% elsif behind.nil? %>
       <span class="text-gray-300">…</span>
     <% elsif behind > 0 %>
-      <span class="text-orange-600 font-medium"><%= behind %></span>
+      <span class="text-warning font-medium"><%= behind %></span>
     <% else %>
       <span class="text-gray-400">0</span>
     <% end %>
@@ -63,7 +63,7 @@
     <% elsif ahead.nil? %>
       <span class="text-gray-300">…</span>
     <% elsif ahead > 0 %>
-      <span class="text-green-600 font-medium"><%= ahead %></span>
+      <span class="text-success font-medium"><%= ahead %></span>
     <% else %>
       <span class="text-gray-400">0</span>
     <% end %>

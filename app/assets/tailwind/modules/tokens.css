@@ -6,6 +6,26 @@
 
 /* bg-theme-*, text-theme-*, border-theme-*: resolved where they are used, so
    they follow the theme of the page */
+/* Status colors, the same in every theme: a main color (text, icons, solid
+   buttons, bars), a ground and a border. text-warning, bg-warning-bg,
+   border-warning-border … (docs/coding_rules/themes.md "Status colors").
+   static: plain CSS reads them through var() too */
+@theme static {
+  --color-info: var(--color-primary);
+  --color-info-bg: var(--color-blue-50);
+  --color-info-border: var(--color-blue-200);
+  --color-success: #1a7f37;
+  --color-success-bg: var(--color-green-50);
+  --color-success-border: var(--color-green-200);
+  --color-warning: #9a6700;
+  --color-warning-bg: var(--color-amber-50);
+  --color-warning-border: var(--color-amber-200);
+  --color-danger: #cf222e;
+  --color-danger-hover: #a40e26;
+  --color-danger-bg: var(--color-red-50);
+  --color-danger-border: var(--color-red-200);
+}
+
 @theme inline {
   --color-theme-100: var(--theme-100);
   --color-theme-200: var(--theme-200);
@@ -151,8 +171,8 @@
   --input-disabled-bg: #f6f8fa;
   --input-disabled-fg: #9ca3af;
   --input-readonly-fg: #6b7280;
-  --input-error-border: #ef4444;
-  --input-error-ring: #fee2e2;
+  --input-error-border: var(--color-danger);
+  --input-error-ring: var(--color-danger-border);
   /* Selected form controls: switch "on", checked checkboxes / radios
      (accent-color below). Follows the accent buttons in every theme. */
   --control-accent: var(--btn-accent-bg);
@@ -264,11 +284,6 @@
     --color-primary-hover: #0860ca;
     --color-primary-subtle: #ddf4ff;
     --color-accent: #f97316;
-    --color-success: #1a7f37;
-    --color-danger: #cf222e;
-    --color-danger-hover: #a40e26;
-    --color-warning: #9a6700;
-    --color-info: var(--color-primary);
     --border-default: #9ca3af;
     --phase-not-started: #6b7280;
     --phase-progressing: #0284c7;

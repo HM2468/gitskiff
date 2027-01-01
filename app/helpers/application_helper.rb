@@ -42,9 +42,9 @@ module ApplicationHelper
   def flash_class(type)
     base = 'pointer-events-auto flex items-center w-full px-4 py-3 rounded-xl shadow-lg text-sm ' \
            'backdrop-blur-xl border'
-    map  = { 'notice' => 'bg-green-100/70 text-green-900 border-green-300/50',
-             'alert'  => 'bg-red-100/70 text-red-900 border-red-300/50',
-             'info'   => 'bg-blue-100/70 text-blue-900 border-blue-300/50' }
+    map  = { 'notice' => 'bg-success-bg/70 text-success border-success-border/50',
+             'alert'  => 'bg-danger-bg/70 text-danger border-danger-border/50',
+             'info'   => 'bg-info-bg/70 text-info border-info-border' }
     "#{base} #{map.fetch(type.to_s, 'bg-white/70 border-white/60 text-gray-900')}"
   end
 

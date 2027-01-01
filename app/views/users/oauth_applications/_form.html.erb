@@ -8,7 +8,7 @@
       data: { turbo: false } do |f| %>
   <div class="space-y-5 bg-white px-6 py-5">
     <% if app.errors[:base].any? %>
-      <p class="text-sm text-red-600"><%= app.errors[:base].to_sentence %></p>
+      <p class="text-sm text-danger"><%= app.errors[:base].to_sentence %></p>
     <% end %>
 
     <%# Single column; inputs stop at the standard 48rem measure
@@ -66,7 +66,7 @@
               accept: OauthApplication::LOGO_ALLOWED_TYPES.join(','),
               multiple: false %>
         <% if app.errors[:logo].any? %>
-          <p class="mt-1 text-xs text-red-600"><%= app.errors[:logo].first %></p>
+          <p class="mt-1 text-xs text-danger"><%= app.errors[:logo].first %></p>
         <% end %>
       </div>
 

@@ -255,9 +255,9 @@
                         <%= check_box_tag 'branch_protection_policy[required_checks][]', name, selected_checks.include?(name),
                               id: "branch_protection_policy_required_check_#{index}",
                               class: 'rounded border-gray-300' %>
-                        <span class="font-mono text-code break-words <%= 'text-red-600' if stale %>"><%= name %></span>
+                        <span class="font-mono text-code break-words <%= 'text-danger' if stale %>"><%= name %></span>
                         <% if stale %>
-                          <span class="text-xs text-red-600"><%= t('repos.settings.branch_protection.required_check_stale') %></span>
+                          <span class="text-xs text-danger"><%= t('repos.settings.branch_protection.required_check_stale') %></span>
                         <% end %>
                       </label>
                     <% end %>

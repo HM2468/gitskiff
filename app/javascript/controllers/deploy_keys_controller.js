@@ -79,17 +79,17 @@ export default class extends Controller {
     if (badge) {
       if (data.enabled) {
         badge.textContent = this.enabledLabelValue
-        badge.className = badge.className.replace("bg-gray-100 text-gray-500", "bg-green-100 text-green-700")
+        badge.className = badge.className.replace("bg-gray-100 text-gray-500", "bg-success-bg text-success")
       } else {
         badge.textContent = this.readOnlyLabelValue
-        badge.className = badge.className.replace("bg-green-100 text-green-700", "bg-gray-100 text-gray-500")
+        badge.className = badge.className.replace("bg-success-bg text-success", "bg-gray-100 text-gray-500")
       }
     }
     btn.dataset.enabled = String(data.enabled)
   }
 
   _insertItem(item) {
-    const enabledClass = item.enabled ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
+    const enabledClass = item.enabled ? "bg-success-bg text-success" : "bg-gray-100 text-gray-500"
     const enabledLabel = item.enabled ? this.enabledLabelValue : this.readOnlyLabelValue
     const lockIcon = item.enabled ? "ri-lock-line" : "ri-lock-unlock-line"
     const addedAtLabel = this.addedAtLabelValue

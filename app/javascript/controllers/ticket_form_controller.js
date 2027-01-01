@@ -155,7 +155,7 @@ export default class extends Controller {
 
   fieldMarkup(field) {
     const name = `ticket_field_values[${field.id}]`
-    const label = `<label class="form-label">${this.esc(field.name)}${field.required ? ' <span class="text-red-500">*</span>' : ""}</label>`
+    const label = `<label class="form-label">${this.esc(field.name)}${field.required ? ' <span class="text-danger">*</span>' : ""}</label>`
     const wide = field.value_type === "textarea" ? " sm:col-span-2" : ""
 
     switch (field.value_type) {

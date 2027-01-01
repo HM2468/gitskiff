@@ -110,7 +110,7 @@
               <%= t('repos.pull_requests.show.unresolve') %>
             </button>
           <% end %>
-          <span class="<%= 'hidden' unless item[:resolved_state] %> inline-flex items-center gap-1 text-green-600 font-medium text-sm"
+          <span class="<%= 'hidden' unless item[:resolved_state] %> inline-flex items-center gap-1 text-success font-medium text-sm"
                 data-pr-resolve-thread-target="resolvedBadge">
             <%= remix_icon(:check, extra_class: 'text-sm') %>
             <% resolver_name = item.dig(:resolved_user, :name) %>
