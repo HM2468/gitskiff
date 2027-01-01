@@ -221,7 +221,7 @@ select option:checked,
     its markup carries no color utilities. Every other dropdown keeps the
     light elevated surface. */
 .dropdown-on-rail {
-  --dropdown-background: var(--app-flyout-menu-ground);
+  --dropdown-background: var(--app-flyout-menu-bg);
   --dropdown-border: var(--app-flyout-menu-border);
   --dropdown-hover: var(--app-flyout-menu-hover-bg);
   --dropdown-selected: var(--app-flyout-menu-selected-bg);

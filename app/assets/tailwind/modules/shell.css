@@ -191,35 +191,20 @@ body:has(> .gs-app-shell) > .gs-app-shell {
   padding: 24px 12px;
   overscroll-behavior-y: contain;
 }
-/*  The icon rail is a phase tint (.phase-tint, shared.css): the rail tint
-    color (--app-rail-tint, the primary) mixed into the theme's rail tone
-    (--app-sidebar-bg), so the rail reads as one of the sprint board's
-    columns, with frosted-glass tiles for items. Dark rails (navy, forest,
-    charcoal) keep their tone — the tint mixes into it, and themes.css
-    retints the glass. */
+/*  The icon rail and the flyout menu sit on their step of the theme's ramp
+    (themes.md "Color ramp"): --app-sidebar-bg is theme-300 and
+    --app-flyout-menu-bg theme-200 in a light theme, both theme-600 in a dark
+    one (themes.css). The flyout's ink is the --app-flyout-menu-* tokens. The
+    header's create menu opens on the same ground (.dropdown-on-rail,
+    dropdown.css). */
 #gs-namespace-sidebar {
-  --phase-color: var(--app-rail-tint);
-  --tint-surface: var(--app-sidebar-bg);
-}
-
-/* Navy uses the untinted rail color shown in the theme swatch. */
-html[data-theme="navy"] #gs-namespace-sidebar {
   background-color: var(--app-sidebar-bg);
 }
-
-/*  The flyout menu has the rail's ground: the same phase tint, the rail tint
-    mixed into the rail tone (--app-flyout-menu-ground, tokens.css), so the
-    card reads as part of the rail in every theme — light in the light
-    themes, the theme's dark in navy, forest and charcoal. Its ink is the
-    --app-flyout-menu-* tokens (tokens.css), and it carries the glass
-    variables its selected row's tile reads (the dark rails retint them,
-    themes.css). The header's create menu opens on the same ground
-    (.dropdown-on-rail, dropdown.css). */
 #gs-flyout-menu {
   --glass-border: rgb(15 23 42 / 0.06);
   color: var(--app-flyout-menu-fg);
   border-color: var(--app-flyout-menu-border);
-  background-color: var(--app-flyout-menu-ground);
+  background-color: var(--app-flyout-menu-bg);
 }
 .gs-workspace > #gs-namespace-sidebar {
   width: var(--app-sidebar-width);

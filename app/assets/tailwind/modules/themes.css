@@ -370,45 +370,19 @@ html[data-theme="navy"] {
   --repo-folder-row-name: #1d3b5f;
   --kb-folder-icon: #c2721b;
   --kb-folder-name: #1d3b5f;
-  /* Accent buttons take the rail navy; neutral hovers the cool chrome tint */
+  /* Accent buttons take the rail navy */
   --btn-accent-bg: #0f2744;
   --btn-accent-hover-bg: #1d3b5f;
-  --btn-outline-hover-bg: #f4f7fb;
-  --btn-subtle-bg: #eef2f7;
-  --btn-subtle-hover-bg: #e1e8f0;
   --btn-tint-bg: #e8eef6;
   --btn-tint-hover-bg: #d9e3ef;
   --btn-tint-fg: #0f2744;
-  --btn-ghost-hover-bg: #eef2f7;
-  --btn-icon-hover-bg: #eef2f7;
   --btn-black-bg: #0f2744;
   --btn-black-hover-bg: #1d3b5f;
-  /* Inputs sit one visible step deeper than the subtle-button ramp
-     (#eef2f7 vanishes on the white cards — the filled region must read
-     as a field at rest); the focus ring keeps the navy tint and the
-     disabled surface recedes to the canvas tone */
-  --input-bg: #dce6f1;
-  --input-hover-bg: #cddaea;
   --input-focus-ring: #d9e3ef;
   --input-disabled-bg: #f4f7fb;
-  --app-canvas-bg: #f4f7fb;
-  --app-content-bg: #f4f7fb;
-  --app-sidebar-bg: #0f2744;
-  --app-nav-hover-bg: #eef2f7;
-  /* Header bar: the lightest step of the navy tint (the tint buttons' fill)
-     with the steps of its ramp under the pointer; the dark inks stay, a
-     step deeper for the muted and link ones (see the top of this file) */
-  --app-header-bg: #e8eef6;
-  --app-header-border: #c9d6e6;
-  --app-header-hover-bg: #d9e3ef;
-  --app-header-control-bg: #cddaea;
-  --app-header-control-hover-bg: #bfcedd;
-  --app-header-fg-muted: var(--color-gray-600);
-  --app-header-link-hover: var(--color-primary-hover);
   /* The open repository tab: the rail navy is the accent, so it is the ink
      on the light bar too, and — the flyout's wash is white, for its dark
      card — the wash as well, at the 12% the light themes mix an ink at */
-  --app-header-selected-bg: color-mix(in srgb, #0f2744 12%, transparent);
   --app-header-selected-fg: #0f2744;
   /* The rail keeps its navy: the phase tint mixes into it, the glass tiles
      below are dark glass, and the hover / selected washes sit a step above
@@ -420,7 +394,6 @@ html[data-theme="navy"] {
   --app-rail-selected-fg: #ffffff;
   /* The flyout menu is the rail's navy too, with a steel ink for its rows;
      its hover and selected washes are the rail's (white, translucent) */
-  --app-flyout-menu-bg: #0f2744;
   --app-flyout-menu-fg: #c9d6e8;
   --app-flyout-menu-fg-muted: #9fb0c8;
   --app-flyout-menu-fg-strong: #ffffff;
@@ -463,37 +436,13 @@ html[data-theme="airy"] {
   --repo-folder-row-name: var(--color-primary);
   --kb-folder-icon: var(--color-amber-600);
   --kb-folder-name: var(--color-primary);
-  /* Accent stays the primary blue; neutral surfaces take the airy tint */
-  --btn-outline-hover-bg: #f5f8fd;
+  /* Accent stays the primary blue */
   --btn-outline-border: #8e9cb3;
-  --btn-subtle-bg: #e8effa;
-  --btn-subtle-hover-bg: #dbe5f5;
   --btn-tint-bg: #eaf1fc;
   --btn-tint-hover-bg: #dde8fb;
-  --btn-ghost-hover-bg: #e8effa;
-  --btn-icon-hover-bg: #e8effa;
   --btn-icon-outline-border: #d8e1ee;
   --btn-icon-outline-hover-border: #b9c7dc;
-  /* Inputs take the airy blue tint (the subtle-button ramp); the focus
-     ring stays Gray White's blue-100 — airy's accent is the same primary
-     blue — and the disabled surface recedes to the canvas tone */
-  --input-bg: #e8effa;
-  --input-hover-bg: #dbe5f5;
   --input-disabled-bg: #f5f8fd;
-  --app-canvas-bg: #f5f8fd;
-  --app-content-bg: #f5f8fd;
-  --app-panel-border: #d8e1ee;
-  --app-sidebar-bg: #e9effa;
-  --app-nav-hover-bg: #edf2fa;
-  /* Header bar: the airy rail tone itself — airy is light enough that the
-     steps of its own ramp still read under the pointer */
-  --app-header-bg: #e9effa;
-  --app-header-border: #cddcf2;
-  --app-header-hover-bg: #dbe5f5;
-  --app-header-control-bg: #cddcf2;
-  --app-header-control-hover-bg: #bfd1ec;
-  --app-header-fg-muted: var(--color-gray-600);
-  --app-header-link-hover: var(--color-primary-hover);
   /* The blob card's file header bar and frame (the top of this file): the
      airy tint's lightest step for the bar, the panel border for the frame */
   --code-border: #d8e1ee;
@@ -506,7 +455,6 @@ html[data-theme="airy"] {
   --app-rail-selected-bg: color-mix(in srgb, #d3e3fd 75%, transparent);
   /* The flyout menu takes the airy rail tone; the rest of its inks are
      Gray White's */
-  --app-flyout-menu-bg: #e9effa;
   /* Tooltips: steel-blue pill (airy's cool family, clearly lighter than the
      charcoal Gray White pill) */
   --tooltip-tip-bg: #33517c;
@@ -521,39 +469,16 @@ html[data-theme="sage"] {
   --repo-folder-icon: #4185df;
   --kb-folder-icon: #c9741a;
   --kb-folder-name: #1b412d;
-  /* Accent buttons, the tint counters and tooltips take the forest green;
-     neutral surfaces take the mist tint */
+  /* Accent buttons, the tint counters and tooltips take the forest green */
   --btn-accent-bg: #1b412d;
   --btn-accent-hover-bg: #153322;
   --btn-black-bg: #1b412d;
   --btn-black-hover-bg: #153322;
-  --btn-outline-hover-bg: #f1f6f2;
-  --btn-subtle-bg: #e6eee8;
-  --btn-subtle-hover-bg: #d8e4dc;
   --btn-tint-bg: #dcebe0;
   --btn-tint-hover-bg: #cde0d4;
   --btn-tint-fg: #1b412d;
-  --btn-ghost-hover-bg: #e6eee8;
-  --btn-icon-hover-bg: #e6eee8;
-  --input-bg: #e3ebe5;
-  --input-hover-bg: #d6e1da;
   --input-focus-ring: #d7e9dc;
   --input-disabled-bg: #f3f7f4;
-  --app-canvas-bg: #eef4f0;
-  --app-content-bg: #eef4f0;
-  --app-panel-border: #ccdacf;
-  --app-sidebar-bg: #dde7df;
-  --app-nav-hover-bg: #e2ebe5;
-  /* Header bar: the lightest step of the mist tint (the subtle buttons'
-     fill), one step lighter than the rail tone so the hover and control
-     steps still read under the pointer */
-  --app-header-bg: #e6eee8;
-  --app-header-border: #ccdacf;
-  --app-header-hover-bg: #d8e4dc;
-  --app-header-control-bg: #cde0d4;
-  --app-header-control-hover-bg: #bfd6c7;
-  --app-header-fg-muted: var(--color-gray-600);
-  --app-header-link-hover: var(--color-primary-hover);
   /* The blob card's file header bar and frame (airy's note): the mist
      tint's lightest step for the bar, the panel border for the frame */
   --code-border: #d3ded6;
@@ -562,7 +487,6 @@ html[data-theme="sage"] {
   /* The bright green (#47C86D) only tints the rail — it is 1.7:1 off the
      light surfaces, so it never carries ink there; rail ink is the forest
      green's dimmer cousin, the selected item the forest green itself */
-  --app-rail-tint: #47c86d;
   --app-rail-fg: #3c6750;
   --app-rail-hover-bg: rgb(255 255 255 / 0.8);
   --app-rail-hover-fg: #1b412d;
@@ -570,9 +494,9 @@ html[data-theme="sage"] {
   --app-rail-selected-fg: #1b412d;
   /* The flyout menu takes the mist rail tone, and its selected row the
      forest green's ink like the selected tile */
-  --app-flyout-menu-bg: #dde7df;
   --app-flyout-menu-selected-fg: #1b412d;
   --tooltip-tip-bg: #1b412d;
+  --app-header-selected-fg: #1b412d;
 }
 
 html[data-theme="paper"] {
@@ -589,38 +513,16 @@ html[data-theme="paper"] {
   --btn-accent-hover-bg: #3b2a24;
   --btn-black-bg: #190300;
   --btn-black-hover-bg: #3b2a24;
-  --btn-outline-hover-bg: #fbf3ed;
-  --btn-subtle-bg: #f3e9e2;
-  --btn-subtle-hover-bg: #eadcd2;
   --btn-tint-bg: #f6ece5;
   --btn-tint-hover-bg: #ecdfd5;
   --btn-tint-fg: #190300;
-  --btn-ghost-hover-bg: #f3e9e2;
-  --btn-icon-hover-bg: #f3e9e2;
-  --input-bg: #f3e9e2;
-  --input-hover-bg: #eadcd2;
   --input-focus-ring: #fbe4d6;
   --input-disabled-bg: #fbf5f0;
-  --app-canvas-bg: #fbf2ea;
-  --app-content-bg: #fbf2ea;
-  --app-panel-border: #e8ddd5;
-  --app-sidebar-bg: #fff8f2;
-  --app-nav-hover-bg: #f3e9e2;
-  /* Header bar: the lightest step of the warm ramp (the subtle buttons'
-     fill), its own steps under the pointer */
-  --app-header-bg: #f3e9e2;
-  --app-header-border: #e0d2c8;
-  --app-header-hover-bg: #eadcd2;
-  --app-header-control-bg: #e0cfc2;
-  --app-header-control-hover-bg: #d8c6b8;
-  --app-header-fg-muted: var(--color-gray-600);
-  --app-header-link-hover: var(--color-primary-hover);
   /* The blob card's file header bar and frame (airy's note): the warm
      ramp's lightest step for the bar, the panel border for the frame */
   --code-border: #e9ded6;
   --code-header-bg: #faf2ec;
   --code-header-hover-bg: #f3e9e2;
-  --app-rail-tint: #190300;
   --app-rail-fg: #685b54;
   --app-rail-hover-bg: rgb(255 255 255 / 0.8);
   --app-rail-hover-fg: #190300;
@@ -628,9 +530,9 @@ html[data-theme="paper"] {
   --app-rail-selected-fg: #190300;
   /* The flyout menu takes the warm rail tone, and its selected row the ink
      like the selected tile */
-  --app-flyout-menu-bg: #fff8f2;
   --app-flyout-menu-selected-fg: #190300;
   --tooltip-tip-bg: #190300;
+  --app-header-selected-fg: #190300;
 }
 
 /*  Forest (deep green #062320, silver #B4B9B4, green #58B04B): a dark green
@@ -655,39 +557,17 @@ html[data-theme="forest"] {
   --btn-accent-bg: #58b04b;
   --btn-accent-hover-bg: #6cc25e;
   --btn-accent-fg: #062320;
-  --btn-outline-hover-bg: #f3f7f5;
-  --btn-subtle-bg: #e6eee9;
-  --btn-subtle-hover-bg: #d8e4de;
   --btn-tint-bg: #e1f0dc;
   --btn-tint-hover-bg: #d1e8ca;
   --btn-tint-fg: #1d5a26;
-  --btn-ghost-hover-bg: #e6eee9;
-  --btn-icon-hover-bg: #e6eee9;
   --btn-black-bg: #062320;
   --btn-black-hover-bg: #0e3a33;
-  --input-bg: #e4ece8;
-  --input-hover-bg: #d7e3dd;
   --input-focus-ring: #d9eed3;
   --input-disabled-bg: #f3f7f5;
-  --app-canvas-bg: #f4f8f6;
-  --app-content-bg: #f4f8f6;
-  --app-panel-border: #d6e0db;
-  --app-sidebar-bg: #062320;
-  --app-nav-hover-bg: #e8efeb;
-  /* Header bar: the lightest step of the green's ramp (the subtle buttons'
-     fill), its own steps under the pointer */
-  --app-header-bg: #e6eee9;
-  --app-header-border: #c9d9d2;
-  --app-header-hover-bg: #d8e4de;
-  --app-header-control-bg: #cbe0d3;
-  --app-header-control-hover-bg: #bdd5c6;
-  --app-header-fg-muted: var(--color-gray-600);
-  --app-header-link-hover: var(--color-primary-hover);
   /* The open repository tab keeps the flyout's wash (the rail's green) and
      takes the green's dark step for ink on the light bar: the lighter
      #2f7d3b is only 3.6:1 on the green tile */
   --app-header-selected-fg: #1d5a26;
-  --app-rail-tint: #58b04b;
   --app-rail-fg: rgb(180 185 180 / 0.8);
   --app-rail-hover-bg: rgb(255 255 255 / 0.14);
   --app-rail-hover-fg: #ffffff;
@@ -695,7 +575,6 @@ html[data-theme="forest"] {
   --app-rail-selected-fg: #8fe07f;
   /* The flyout menu is the rail green too, silver ink for its rows and the
      light green for its selected row, like the selected tile */
-  --app-flyout-menu-bg: #062320;
   --app-flyout-menu-fg: #d5dcd6;
   --app-flyout-menu-fg-muted: #b4b9b4;
   --app-flyout-menu-fg-strong: #ffffff;
@@ -731,38 +610,16 @@ html[data-theme="charcoal"] {
      hover the graphite step (#282828) under the same tint */
   --btn-accent-bg: color-mix(in srgb, #e1fd09 12%, #0f0f0f);
   --btn-accent-hover-bg: color-mix(in srgb, #e1fd09 12%, #282828);
-  --btn-outline-hover-bg: #f4f4f4;
-  --btn-subtle-bg: #ececec;
-  --btn-subtle-hover-bg: #e0e0e0;
   --btn-tint-bg: #f4f8d6;
   --btn-tint-hover-bg: #e9f1b8;
   --btn-tint-fg: #414c08;
-  --btn-ghost-hover-bg: #ececec;
-  --btn-icon-hover-bg: #ececec;
   --btn-black-bg: #0f0f0f;
   --btn-black-hover-bg: #282828;
-  --input-bg: #ececec;
-  --input-hover-bg: #e1e1e1;
   --input-focus-ring: #f0f5cd;
   --input-disabled-bg: #f7f7f7;
-  --app-canvas-bg: #f6f6f6;
-  --app-content-bg: #f6f6f6;
-  --app-panel-border: #d8d8d8;
-  --app-sidebar-bg: #0f0f0f;
-  --app-nav-hover-bg: #ececec;
-  /* Header bar: the lightest step of the neutral ramp (the subtle buttons'
-     fill), its own steps under the pointer */
-  --app-header-bg: #ececec;
-  --app-header-border: #cfcfcf;
-  --app-header-hover-bg: #e0e0e0;
-  --app-header-control-bg: #d6d6d6;
-  --app-header-control-hover-bg: #cbcbcb;
-  --app-header-fg-muted: var(--color-gray-600);
-  --app-header-link-hover: var(--color-primary-hover);
   /* The open repository tab keeps the flyout's wash (the acid) and takes
      the acid's olive step for ink on the light bar, like the tint counters */
   --app-header-selected-fg: #414c08;
-  --app-rail-tint: #e1fd09;
   --app-rail-fg: rgb(255 255 255 / 0.72);
   --app-rail-hover-bg: rgb(255 255 255 / 0.14);
   --app-rail-hover-fg: #ffffff;
@@ -770,7 +627,6 @@ html[data-theme="charcoal"] {
   --app-rail-selected-fg: #e1fd09;
   /* The flyout menu is the rail charcoal too, light gray ink for its rows
      and the acid for its selected row, like the selected tile */
-  --app-flyout-menu-bg: #0f0f0f;
   --app-flyout-menu-fg: #d4d4d4;
   --app-flyout-menu-fg-muted: #a3a3a3;
   --app-flyout-menu-fg-strong: #ffffff;
@@ -793,4 +649,11 @@ html:is([data-theme="forest"], [data-theme="charcoal"]) .dropdown-on-rail {
   --glass-bg: rgb(255 255 255 / 0.08);
   --glass-edge: rgb(255 255 255 / 0.14);
   --glass-border: rgb(255 255 255 / 0.08);
+}
+
+/*  Dark tone (--theme-tone: dark): the rail, the flyout menu and the create
+    menu sit on theme-600 */
+html:is([data-theme="navy"], [data-theme="forest"], [data-theme="charcoal"]) {
+  --app-sidebar-bg: var(--theme-600);
+  --app-flyout-menu-bg: var(--theme-600);
 }

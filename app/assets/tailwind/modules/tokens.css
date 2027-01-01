@@ -29,12 +29,6 @@
   --app-flyout-menu-width: 15rem;
   --app-header-height: 3rem;
   --app-content-padding: clamp(1rem, 2.5vw, 2rem);
-  /* Neutral surfaces keep code and status colors visually stable. The whole
-     chrome sits on the Primer gray ramp already used by the code surfaces
-     (diff/repo css): canvas #f6f8fa, hover #eaeef2, border #d0d7de — one
-     cool-gray family, no slate cast mixing in. The icon rail reads one step
-     deeper than the content so it registers as chrome, not content; the side
-     panels (repository settings, insights) take the canvas tone. */
   /* The theme color ramp, lightest to deepest (docs/coding_rules/themes.md
      "Color ramp"). --theme-tone says whether the side chrome is light or
      dark; a dark theme also sets --theme-600 and --theme-600-accent. 500 is
@@ -46,24 +40,22 @@
   --theme-400: #d1d5dc;
   --theme-500: var(--btn-accent-bg);
   --theme-500-fg: var(--btn-accent-fg);
-  --app-canvas-bg: #f6f8fa;
-  --app-content-bg: #ffffff;
+  --app-content-bg: var(--theme-100);
   --app-panel-bg: #ffffff;
-  --app-panel-border: #d0d7de;
+  --app-panel-border: var(--theme-400);
   --app-list-divider: color-mix(in srgb, var(--app-panel-border) 90%, var(--app-header-selected-fg));
   --app-list-divider-highlight: color-mix(in srgb, var(--app-panel-border) 76%, var(--app-header-selected-fg));
-  --app-sidebar-bg: #eef1f4;
+  --app-sidebar-bg: var(--theme-300);
   /* Tabs on light panels share the repository header's theme palette. */
   --app-tab-selected-bg: var(--app-header-selected-bg);
   --app-tab-selected-fg: var(--app-header-selected-fg);
-  --app-nav-hover-bg: #e8edf2;
+  --app-nav-hover-bg: var(--theme-200);
   --app-nav-hover-fg: #1f2937;
   /* Icon rail (#gs-namespace-sidebar): a phase tint — the rail tint mixed
      into the rail tone by .phase-tint (shared.css) — with frosted-glass
      tiles (.glass-tile) for items. Hover and selected tints are translucent,
      so the glass stays visible under them: hover brightens the tile,
      selected lays the primary tint over it */
-  --app-rail-tint: var(--color-primary);
   --app-rail-fg: var(--color-gray-500);
   --app-rail-hover-bg: rgb(255 255 255 / 0.8);
   --app-rail-hover-fg: var(--color-primary);
@@ -82,11 +74,7 @@
      (.dropdown-on-rail, modules/dropdown.css — the header's create
      menu)
      read these tokens too */
-  --app-flyout-menu-bg: #eef1f4;
-  /* The ground itself: the tone above with the rail tint mixed in at the
-     12% the rail wears (.phase-tint, shared.css) — the flyout menu's card
-     and the rail's dropdown menus paint it */
-  --app-flyout-menu-ground: color-mix(in srgb, var(--app-rail-tint) 12%, var(--app-flyout-menu-bg));
+  --app-flyout-menu-bg: var(--theme-200);
   --app-flyout-menu-fg: var(--color-gray-800);
   --app-flyout-menu-fg-muted: var(--color-gray-600);
   --app-flyout-menu-fg-strong: var(--color-gray-900);
@@ -97,32 +85,21 @@
   --app-flyout-menu-selected-fg: #0550ae;
   --app-flyout-menu-border: var(--app-panel-border);
   --app-flyout-menu-danger: var(--color-danger-hover);
-  /* Header bar itself — light in every theme (docs/coding_rules/themes.md §F9): Gray White's
-     white bar here; a theme block in themes.css gives it the lightest step
-     of its hue (ground, border, hover and control fills) and darkens the
-     muted and link inks a step, never the rail's dark color. Its dropdown
-     menus do not read these either: they keep the light dropdown surface,
-     except the create menu, which opens on the rail's ground
-     (.dropdown-on-rail). The open repository tab (repo.css
-    .repo-nav-tab-active) is the flyout menu's selected look on the bar: its
-    wash and ink, which Gray White and the light themes take from the flyout's
-    own tokens (a light card, like the bar). Navy, forest and charcoal —
-    whose flyout is dark with a light ink — keep the wash where it is not
-    white and give the light bar a dark ink of their hue in themes.css. Text
-    >= 4.5:1 on the tile and on the bar (the tab's count) in every theme */
-  --app-header-bg: var(--app-panel-bg);
-  --app-header-border: var(--app-panel-border);
+  /* Header bar: theme-200, its hover and filled controls on 300, its selected
+     tab on 400 (docs/coding_rules/themes.md "Color ramp") */
+  --app-header-bg: var(--theme-200);
+  --app-header-border: var(--theme-400);
   --app-header-fg: var(--color-gray-900);
   --app-contribution-empty-bg: color-mix(in srgb, var(--app-header-fg) 18%, var(--app-header-bg));
-  --app-header-fg-muted: var(--color-gray-500);
+  --app-header-fg-muted: var(--color-gray-600);
   --app-header-fg-faint: var(--color-gray-400);
-  --app-header-link-hover: var(--color-primary);
+  --app-header-link-hover: var(--color-primary-hover);
   --app-header-control-fg: var(--color-gray-600);
-  --app-header-hover-bg: var(--color-gray-100);
-  --app-header-control-bg: var(--color-gray-200);
-  --app-header-control-hover-bg: var(--color-gray-300);
-  --app-header-selected-bg: var(--app-flyout-menu-selected-bg);
-  --app-header-selected-fg: var(--app-flyout-menu-selected-fg);
+  --app-header-hover-bg: var(--theme-300);
+  --app-header-control-bg: var(--theme-300);
+  --app-header-control-hover-bg: var(--theme-400);
+  --app-header-selected-bg: var(--theme-400);
+  --app-header-selected-fg: #0550ae;
   /* The one hover ground of every tab (navigation.css "Tab hover") */
   --tab-hover-bg: color-mix(in srgb, var(--app-header-selected-fg) 17%, transparent);
   --brand-git-color: #1e3a6e;
@@ -138,17 +115,17 @@
   --btn-accent-fg: #ffffff;
   --btn-danger-outline-bg: #ffffff;
   --btn-outline-bg: #ffffff;
-  --btn-outline-hover-bg: var(--color-gray-50);
+  --btn-outline-hover-bg: var(--theme-200);
   --btn-outline-border: var(--color-gray-400);
   --btn-outline-fg: var(--color-gray-700);
-  --btn-subtle-bg: var(--color-gray-100);
-  --btn-subtle-hover-bg: var(--color-gray-200);
+  --btn-subtle-bg: var(--theme-200);
+  --btn-subtle-hover-bg: var(--theme-300);
   --btn-subtle-fg: var(--color-gray-700);
   --btn-tint-bg: var(--color-blue-50);
   --btn-tint-hover-bg: var(--color-blue-100);
   --btn-tint-fg: var(--color-primary);
   --btn-ghost-fg: var(--color-gray-600);
-  --btn-ghost-hover-bg: var(--color-gray-100);
+  --btn-ghost-hover-bg: var(--theme-200);
   --btn-ghost-hover-fg: var(--color-gray-900);
   /* glass-btn, a filter chip on a glass ground: the header bar's control
      ink and hover wash and its selected tile for the active chip. Aliases
@@ -163,7 +140,7 @@
   --btn-black-fg: #ffffff;
   --btn-icon-fg: var(--color-gray-400);
   --btn-icon-hover-fg: var(--color-gray-700);
-  --btn-icon-hover-bg: var(--color-gray-100);
+  --btn-icon-hover-bg: var(--theme-200);
   --btn-icon-outline-border: var(--color-gray-200);
   --btn-icon-outline-hover-border: var(--color-gray-300);
   --btn-icon-outline-fg: var(--color-gray-600);
@@ -179,8 +156,8 @@
      3px ring, the inert disabled / readonly surface, and the error edge
      (error stays semantic, so themes never override it). Gray White = the
      chrome's cool gray; themes retint the family (themes.css). */
-  --input-bg: #eef1f4;
-  --input-hover-bg: #e4e9ef;
+  --input-bg: var(--theme-200);
+  --input-hover-bg: var(--theme-300);
   --input-focus-bg: #ffffff;
   --input-focus-ring: #dbeafe;
   --input-disabled-bg: #f6f8fa;
