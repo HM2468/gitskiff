@@ -6,12 +6,17 @@
    outside @layer on purpose: the markup still carries w-24 / bg-* utilities,
    and unlayered rules beat the utilities layer. */
 #gs-header {
-  background-color: var(--app-header-bg);
+  background-color: var(--app-global-header-bg);
   border-bottom: 1px solid var(--app-header-border);
 }
 
 /* The global row holds identity, breadcrumbs and account controls. */
+/* The global row sits one step deeper than the bars under it, so its hover and
+   filled controls step up too. */
 .gs-header-grid {
+  --app-header-hover-bg: var(--theme-400);
+  --app-header-control-bg: var(--theme-400);
+  --app-header-control-hover-bg: color-mix(in srgb, var(--theme-400) 92%, var(--app-header-fg));
   display: grid;
   align-items: center;
   column-gap: 1rem;
@@ -64,7 +69,8 @@ body:has(> .gs-app-shell > #gs-namespace-sidebar) > #gs-header .gs-header-menu {
 /* The repository row occupies the content column beside the rail. */
 .gs-header-repo-row {
   min-height: calc(var(--control-height) + 0.75rem + 1px);
-  background-color: color-mix(in srgb, var(--app-header-bg) 80%, var(--app-content-bg));
+  --tab-hover-bg: var(--theme-300);
+  background-color: var(--app-header-bg);
   border-block-end: 1px solid var(--app-header-border);
 }
 

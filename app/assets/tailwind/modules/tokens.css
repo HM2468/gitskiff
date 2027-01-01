@@ -63,8 +63,9 @@
   --app-content-bg: var(--theme-100);
   --app-panel-bg: #ffffff;
   --app-panel-border: var(--theme-400);
-  --app-list-divider: color-mix(in srgb, var(--app-panel-border) 90%, var(--app-header-selected-fg));
-  --app-list-divider-highlight: color-mix(in srgb, var(--app-panel-border) 76%, var(--app-header-selected-fg));
+  /* Row separators are a step lighter than the frame around the list */
+  --app-list-divider: var(--theme-300);
+  --app-list-divider-highlight: var(--theme-400);
   --app-sidebar-bg: var(--theme-300);
   /* Content states: hover is the ground plus one step, selected plus two
      (docs/coding_rules/themes.md "Color ramp"); the ink is the header tab's */
@@ -93,8 +94,11 @@
   --app-flyout-menu-selected-fg: var(--app-rail-selected-fg);
   --app-flyout-menu-border: var(--app-panel-border);
   --app-flyout-menu-danger: var(--color-danger-hover);
-  /* Header bar: theme-200, its hover and filled controls on 300, its selected
-     tab on 400 (docs/coding_rules/themes.md "Color ramp") */
+  /* Layers get lighter going in (docs/coding_rules/themes.md "Color ramp"):
+     the global header bar is theme-300, the bars under it (repository tabs, ref
+     bar, component title bars) theme-200 with hover on 300 and selected on 400,
+     the content theme-100 and lists white */
+  --app-global-header-bg: var(--theme-300);
   --app-header-bg: var(--theme-200);
   --app-header-border: var(--theme-400);
   --app-header-fg: var(--color-gray-900);

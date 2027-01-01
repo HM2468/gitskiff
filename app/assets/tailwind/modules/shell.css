@@ -248,10 +248,6 @@ body:has(> .gs-app-shell) > .gs-app-shell {
     of the tree, so the two line up; narrower bars wrap instead of
     clipping. Folded away together with the header while a page is read (a
     `bar` target of collapsing_header_controller) — the pane clips it. */
-body:has(.gs-repo-bar) > #gs-header {
-  background-color: var(--app-header-hover-bg);
-}
-
 .gs-repo-bar {
   display: flex;
   flex-wrap: wrap;
